@@ -41,7 +41,7 @@ def compute_position_bias_summary(
 ) -> Dict[str, Any]:
     """Compute position-wise EM/F1, edge-to-middle gap, and position range.
 
-    Definitions (Section 10.5 of PROJECT.md):
+    Definitions:
     - Edge-to-middle gap = mean(accuracy_at_0%, accuracy_at_100%) - accuracy_at_50%.
       Returns None if middle (50%) or both edge bins have fewer than `min_bin_samples`.
     - Position range = max(eligible_bin_means) - min(eligible_bin_means) over bins

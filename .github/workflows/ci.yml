@@ -36,7 +36,7 @@ jobs:
         run: mypy src/positionscope --ignore-missing-imports
 
       - name: Run pytest with branch coverage gate
-        run: pytest -v --cov=positionscope --cov-branch --cov-report=term-missing --cov-fail-under=60
+        run: pytest -v --cov=positionscope --cov-branch --cov-report=term-missing --cov-fail-under=80
 
       - name: Audit dependencies for known vulnerabilities
         run: pip-audit -r requirements.txt

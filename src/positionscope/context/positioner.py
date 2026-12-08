@@ -41,7 +41,7 @@ def render_and_measure_context(
 ) -> RenderedContext:
     """Render chunks into a context string and measure exact token-relative evidence position.
 
-    Position definition (Section 4.2 of PROJECT.md):
+    Position definition:
         normalized_position = target_evidence_midpoint_token / total_context_tokens
     measured strictly over the assembled document context (excluding system instructions
     and user question).
