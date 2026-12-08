@@ -404,3 +404,14 @@ Running `gold_only` (`100` calls) and `10-hard` (`500` calls) directly under `js
 | Mode B `balanced_edge` vs. `relevance_first`, `llama3.2:3b` (`run_ee130b0a861a`, `n = 200`) | `0.450 / 0.575` | `0.405 / 0.531` | `-0.045` (`0.108` / `0.325`) | `-0.044` (`0.051` / `0.203`) | Inconclusive (trends negative) |
 | Mode A `json_q_sandwich` vs. `default`, `gemma3:4b` (`run_9d3ca25bd9d8`, `n = 100`) | `0.112 / 0.178` | `0.278 / 0.402` | **`+0.166`** (`0.0001` / **`0.0008`**) | **`+0.224`** (`0.0001` / **`0.0008`**) | Significantly better than `Q -> Context` |
 | Mode A `json_q_sandwich` vs. `json_q_after`, `gemma3:4b` (`run_9d3ca25bd9d8`, `n = 100`) | `0.356 / 0.480` | `0.278 / 0.402` | `-0.078` (`0.0265` / `0.1325`) | `-0.079` (`0.0172` / `0.1032`) | Nominally worse than pure `Context -> Q` |
+
+### 6.7 Scaled `n = 200` Synthetic-vs.-Natural Filler TOST Equivalence (`data/empirical_results/v30_n200_filler_tost.json`)
+
+Scaling `40_low_relevance_matched8` (natural low-overlap Wikipedia padding + base-8 hard negatives) to all `n = 200` cases (`1,000` calls/model, `0.0%` errors, `Q -> Context`, fixed `num_ctx = 16384`) resolves the `n = 50` inconclusive pilot and establishes formal `?0.05` TOST equivalence across all 4 tests (per-model and 4-test Holm?Bonferroni family):
+
+| Model (Run ID) | Metric | `40_neutral` | `40_low_rel_matched8` | Diff (`90% CI`) | `p_tost_boot` / `p_tost_perm` | `p_tost_holm_4` | Verdict |
+|---|---|---:|---:|---|---|---|---|
+| `qwen3.5:4b` (`run_16ac788c0677`) | EM | `0.649` | `0.621` | `-0.028` (`[-0.049, -0.009]`) | `0.0447` / `0.0407` | **`0.0447`** | **Equivalent** |
+| `qwen3.5:4b` (`run_16ac788c0677`) | F1 | `0.786` | `0.769` | `-0.016` (`[-0.032, -0.000]`) | `0.0005` / `0.0001` | **`0.0020`** | **Equivalent** |
+| `llama3.2:3b` (`run_01e0def7097e`) | EM | `0.235` | `0.223` | `-0.012` (`[-0.038, +0.014]`) | `0.0074` / `0.0082` | **`0.0148`** | **Equivalent** |
+| `llama3.2:3b` (`run_01e0def7097e`) | F1 | `0.308` | `0.301` | `-0.007` (`[-0.033, +0.019]`) | `0.0033` / `0.0033` | **`0.0099`** | **Equivalent** |
