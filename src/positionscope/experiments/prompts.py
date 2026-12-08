@@ -127,9 +127,33 @@ Return valid JSON only, using this schema:
   "abstained": false
 }}"""
 
+
+QA_USER_TEMPLATE_Q_AFTER_SCHEMA_BEFORE = """You are answering a question using only the supplied document context.
+
+Rules:
+1. Use only information explicitly supported by the context.
+2. Do not use outside knowledge.
+3. If the context does not contain enough evidence, say that you do not have enough information.
+4. Return ONLY the shortest direct answer span (a number, value, or short phrase such as "14 days" or "75%"), NOT a full sentence.
+5. Identify the chunk IDs that support your answer.
+
+Return valid JSON only, using this schema:
+{{
+  "answer": "string",
+  "evidence_ids": ["chunk_id"],
+  "abstained": false
+}}
+
+Document context:
+{context}
+
+Question:
+{question}"""
+
 PROMPT_TEMPLATE_REGISTRY: Dict[str, str] = {
     "default": QA_USER_TEMPLATE,
     "json_q_after": QA_USER_TEMPLATE_Q_AFTER,
+    "json_q_after_schema_before": QA_USER_TEMPLATE_Q_AFTER_SCHEMA_BEFORE,
     "json_q_sandwich": QA_USER_TEMPLATE_Q_SANDWICH,
     "forced_answer": QA_USER_TEMPLATE_FORCED_ANSWER,
     "forced_answer_q_after": QA_USER_TEMPLATE_FORCED_ANSWER_Q_AFTER,

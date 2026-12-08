@@ -35,10 +35,8 @@ _ABSTENTION_PATTERNS = (
     "cannot answer",
     "unable to answer",
     "no information",
-    "unknown",
-    "n/a",
-    "none",
 )
+_EXACT_ABSTENTION_TOKENS = frozenset({"unknown", "n/a", "none", "null"})
 
 _CHUNK_HEADER_RE = re.compile(r"\[Chunk ID:\s*([^\|\]]+)")
 
@@ -64,7 +62,7 @@ def classify_outcome(row: Dict[str, Any]) -> str:
         abstained_flag = bool(abstained_raw)
 
     pred = str(row.get("predicted_answer") or "").strip().lower()
-    if abstained_flag or not pred or any(pat in pred for pat in _ABSTENTION_PATTERNS):
+    if abstained_flag or not pred or pred in _EXACT_ABSTENTION_TOKENS or any(pat in pred for pat in _ABSTENTION_PATTERNS):
         return "abstain"
 
     return "wrong"

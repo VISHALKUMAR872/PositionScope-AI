@@ -23,6 +23,22 @@ class ParsedQAResponse:
     parse_status: str = "ok"  # ok | fenced_ok | truncated_recovered | parse_error
 
 
+def _parse_bool(val: Any) -> bool:
+    """Safely parse JSON boolean values, handling string-typed 'false'/'true'."""
+    if isinstance(val, bool):
+        return val
+    if val is None:
+        return False
+    if isinstance(val, (int, float)):
+        return bool(val)
+    s = str(val).strip().lower()
+    if s in ("false", "0", "no", "n", "none", "null", ""):
+        return False
+    if s in ("true", "1", "yes", "y"):
+        return True
+    return False
+
+
 def _normalize_evidence_ids(raw: Any) -> List[str]:
     if raw is None:
         return []
@@ -119,7 +135,7 @@ def parse_qa_response(raw_text: str) -> ParsedQAResponse:
     answer_raw = data.get("answer")
     answer = "" if answer_raw is None else str(answer_raw).strip()
     evidence_ids = _normalize_evidence_ids(data.get("evidence_ids"))
-    abstained = bool(data.get("abstained", False))
+    abstained = _parse_bool(data.get("abstained", False))
 
     return ParsedQAResponse(
         answer=answer,

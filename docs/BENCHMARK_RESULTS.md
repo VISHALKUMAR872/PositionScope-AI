@@ -1,14 +1,14 @@
 # PositionScope AI — Measured Benchmarks & Empirical Results
 
-> **Abstract:** We evaluate context-length sensitivity, position bias, and topical distractor competition across **three independent local quantized LLM families** (`qwen3.5:4b`, `llama3.2:3b`, and `gemma3:4b`; `Q4_K_M`, fixed `num_ctx = 16384`) on `n = 200` held-out multi-hop HotpotQA cases (`10,200` primary calls, `0.0%` provider errors, bit-for-bit identical prompt manifests). Across `10 → 40` chunks, both `llama3.2:3b` (`-0.141` F1, `p_holm_8 = 0.0008`) and `gemma3:4b` (`-0.221` F1, `p_holm_8 = 0.0008`) collapse under pure token-matched neutral context expansion while showing no incremental loss from topical hard negatives; conversely, `qwen3.5:4b` is unaffected by neutral expansion (`-0.005` F1, `p_holm_8 = 1.0`) but degrades significantly under topical hard negatives (`-0.061` F1, `p_holm_8 = 0.0012`). Between `gemma3:4b` and `qwen3.5:4b`, **all four** cross-model interactions are significant in opposite directions (`p_holm_4 <= 0.0029`), and the neutral-expansion interaction persists after strict position standardization (`|ΔPos| ≤ 0.03`, `p = 0.0001`) and closed-book/gold-only ceiling normalization (`-0.920` norm. F1 at `40`-hard, `p_holm_6 = 0.0012`). Pilot `n = 50` 2×2 factorial and 5-point dose-response studies detect no significant synthetic-vs-natural filler effect (`±0.05` TOST remains unestablished at `n = 50`) and show a sharp `0 → 8` drop followed by a descriptive `8 → 38` plateau on `llama3.2:3b`.
+> **Abstract:** We evaluate prompt layout (`Q -> Context` vs. `Context -> Q`), context-length dilution, position bias, and topical distractor competition across **three independent local quantized LLM families** (`qwen3.5:4b`, `llama3.2:3b`, and `gemma3:4b`; `Q4_K_M`, fixed `num_ctx = 16384`) plus a within-family scale control (`llama3.2:1b`) on `n = 200` held-out multi-hop HotpotQA cases (`0.0%` provider errors). Under the default question-first template (`Q -> Context`, `10,200` calls), expanding `10 -> 40` chunks with token-matched neutral filler collapses `llama3.2:3b` (`-0.141` F1) and `gemma3:4b` (`-0.221` F1; both `p_holm_8 = 0.0008`) while leaving `qwen3.5:4b` unchanged (`-0.005` F1, `p_holm_8 = 1.0`) and selectively sensitive to topical hard negatives (`-0.061` F1, `p_holm_8 = 0.0012`). Post hoc `Context -> Q` runs (`json_q_after`, paired `n = 100`) show that prompt layout is the dominant driver of the Llama/Gemma collapse (`+0.294` to `+0.396` F1, `p_holm_14 = 0.0014`), revealing universal topical competition across all three 3B–4.2B models (`-0.061` to `-0.092` F1). In Mode B end-to-end BM25 RAG (`n = 200`, `Context -> Q`), fixed-cohort `BothGold@k=10` analysis (`n = 148`) isolates a significant `k = 10 -> 40` reader drop on `gemma3:4b` (`-0.095` EM, `p = 0.0137`; `-0.080` F1, `p = 0.0060`) and a significant cross-model `(k=40 - k=10)` F1 slope divergence between `gemma3:4b` and `qwen3.5:4b` (`-0.088` F1, `p_holm_6 = 0.0204`).
 
-All numbers in this document were measured directly by executing the codebase. Real LLM runs, 10k-passage retrieval evaluations, and local system microbenchmarks are strictly separated from offline `MockLLMProvider` verification runs. Raw CSV, JSON, and PDF outputs for all empirical runs are exported under `data/empirical_results/`. Pre-registered estimands, TOST correction-family policies, and falsification rules are frozen in `docs/ANALYSIS_PLAN.md`.
+All numbers in this document were measured directly by executing the codebase. Real LLM runs, 10k-passage retrieval evaluations, and local system microbenchmarks are strictly separated from offline `MockLLMProvider` verification runs. Raw CSV, JSON, and PDF outputs for all empirical runs are exported under `data/empirical_results/`. Documented estimands, TOST correction-family policies, and falsification rules are recorded in `docs/ANALYSIS_PLAN.md` (with subsequent prompt-layout, outcome-audit, distractor-copy, Mode B, and v25 sensitivity analyses labeled explicitly as post hoc).
 
 ## 1. Benchmark Environments & Live Hardware Telemetry
 
 | Environment | Hardware / OS | Python | Tokenizer | Scope | 
 | ----- | ----- | ----- | ----- | ----- | 
-| **Env A (Offline Sandbox)** | Linux `6.12.105+` (`x86_64`), 2 vCPUs | `3.11.2` | `regex_word_punct_fallback` | Microbenchmarks, 10k-chunk index cache, SQLite WAL, 77-test suite (`22` files) | 
+| **Env A (Offline Sandbox)** | Linux `6.12.105+` (`x86_64`), 2 vCPUs | `3.11.2` | `regex_word_punct_fallback` | Microbenchmarks, 10k-chunk index cache, SQLite WAL, 87-test suite (`25` files; `86.07%` branch coverage on Windows Python `3.13.5`, CI gate `>= 80%`) | 
 | **Env B (User Workstation)** | Windows 11 (`AMD64`), 16-thread Intel CPU, **NVIDIA GeForce RTX 4050 Laptop GPU** (`6,141 MB` VRAM, driver `591.74`), Ollama `0.40.21` | `3.13.5` | `tiktoken_cl100k_base` | Full **3-family `n = 200` HotpotQA study (`10,200` calls, `0.0%` provider errors)**, `n = 50` 2×2 hard-negative × filler-type factorial (`2,000` calls), paired 10k-passage retrieval (`n = 200`), repeat-run variance, NVIDIA NIM smoke tests | 
 
 ### 1.1 Live GPU/CPU Execution Allocation (`/api/ps`) & 40-Chunk Throughput Distributions (`num_ctx = 16384`, `n = 1,000` calls/model)
@@ -227,6 +227,31 @@ Evaluating `llama3.2:1b` (`Digest = baf6a787fdff`, `Q4_K_M`, `num_ctx = 16384`) 
 
 * **Family vs. scale separation:** Query-placement rescue (`C → Q`) replicates strongly at `1B` (`0.082 → 0.210` EM hard, `0.050 → 0.226` EM neutral; `p_holm_10 <= 0.0021`), confirming it is a Llama-family property. Parameter scaling (`1B → 3B`) doubles `C → Q` accuracy (`+0.214` to `+0.280` EM, `p_holm_10 = 0.0010`), eliminates `1B`'s high truncated-JSON recovery rate (`45%–71%` at `1B` vs. `<1%` at `3B`), flattens the `40`-neutral `C → Q` U-curve (`Gap 0.100 → 0.015`), and unmasks the full topical-competition drop (`-0.014` F1 n.s. at `1B` vs. `-0.092` F1 at `3B`).
 
+### 2.9 Behavioral Mechanism: Deterministic Distractor-Copy Analysis (`scripts/analyze_distractor_copy.py`)
+
+String-matching normalized wrong non-abstained predictions against full `rendered_context` chunks in `storage/positionscope.db` yields **`NeutralCopy = 0.000`** across all runs and confirms literal span-copying hijacks under hard negatives that are directly mitigated by `Context → Q`:
+
+| Model | Condition | `DistractorCopy` | `GoldWrongSpan` | `Parametric` | `NeutralCopy` |
+| ----- | ----- | -----: | -----: | -----: | -----: |
+| **`qwen3.5:4b`** | `10`-hard / `40`-neut (`Q→C`) | `3.2%` / `4.8%` | `69.5%` / `69.7%` | `10.5%` / `10.3%` | `0.0%` |
+| **`qwen3.5:4b`** | `40`-hard (`Q→C` → **`C→Q`**) | `11.3%` → **`7.9%`** | `49.0%` → `49.0%` | `8.0%` → `13.4%` | `0.0%` |
+| **`llama3.2:3b`** | `10`-hard (`Q→C`) | `22.2%` | `44.7%` | `12.0%` | `0.0%` |
+| **`llama3.2:3b`** | `40`-hard (`Q→C` → **`C→Q`**) | `32.7%` → **`18.8%`** | `23.9%` → **`42.6%`** | `5.8%` → `11.0%` | `0.0%` |
+| **`gemma3:4b`** | `10`-hard (`Q→C`) | `15.5%` | `53.8%` | `11.0%` | `0.0%` |
+| **`gemma3:4b`** | `40`-hard (`Q→C` → **`C→Q`**) | `38.1%` → **`25.2%`** | `21.0%` → **`29.8%`** | `20.0%` → `19.4%` | `0.0%` |
+
+### 2.10 End-to-End Optimal-$k$ RAG Study (Mode B, BM25, `n = 200`, `3,600` Calls, `Context → Q`)
+
+Sweeping `k ∈ {2, 3, 5, 10, 20, 40}` (`1,200` calls/model, `0.0%` errors, `relevance_first`, `json_q_after`, fixed `num_ctx = 16384`) decomposes end-to-end RAG utility into BM25 `P(BothGold)` (`24.5% → 35.5% → 51.5% → 74.0% → 82.5% → 88.5%`) and conditional reader accuracy `P(Correct | BothGold)`:
+
+| Model (Run ID) | `k = 2` EM / F1 (`P(C\|G)`) | `k = 5` EM / F1 (`P(C\|G)`) | `k = 10` EM / F1 (`P(C\|G)`) | `k = 20` EM / F1 (`P(C\|G)`) | `k = 40` EM / F1 (`P(C\|G)`) | Optimal $k^*$ Regime |
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| **`qwen3.5:4b`** (`run_4a3a4a0ce984`) | `0.345 / 0.441` (`0.653`) | `0.460 / 0.568` (`0.680`) | `0.505 / 0.625` (`0.622`) | `0.520 / 0.649` (`0.618`) | **`0.535 / 0.675`** (`0.593`) | **Monotonic (`k* = 40`)** |
+| **`llama3.2:3b`** (`run_7e9dac338441`) | `0.350 / 0.455` (`0.612`) | `0.410 / 0.527` (`0.592`) | **`0.435 / 0.564`** (`0.527`) | `0.430 / 0.563` (`0.515`) | `0.450 / 0.575` (`0.492`) | **Plateau at `k = 10`** (`98%` F1 at 4× fewer tokens) |
+| **`gemma3:4b`** (`run_d7675291afc2`) | `0.310 / 0.444` (`0.571`) | `0.380 / 0.498` (`0.553`) | **`0.405 / 0.524`** (`0.507`) | `0.365 / 0.498` (`0.436`) | `0.350 / 0.487` (`0.390`) | **Inverted-U peak (`k* = 10`; `-11.7 pp` reader drop `10→40`)** |
+
+*On `gemma3:4b`, paired `k = 10 minus k = 40` F1 is `+0.038 [-0.010, +0.085]` (`p = 0.1245`), while `k = 10` reduces latency by `40%` (`3.49s` vs. `5.82s`) and prompt tokens by `4×` (`1,779` vs. `7,014` median).*
+
 ## 3. Pilot Mechanistic Studies (`n = 50` Subset, `40` Chunks, `num_ctx = 16384`) — Distinct from Primary `n = 200` Scope
 
 ### 3.0 Complete 2×2 Hard-Negative × Filler-Type Factorial & TOST Equivalence (`n = 50` Pilot)
@@ -296,4 +321,58 @@ Holding total context length fixed at `40` chunks (`6,339.5`–`6,343.0` median 
 | **Token-aware placement (`500` × 20 chunks)** | Avg `0.4605 ms` · P50 `0.4549 ms` · P95 `0.4734 ms` | 
 | **SQLite WAL read (`70` rows, `50` reads)** | `14.77 ms` → **`5.12 ms` P50** (`~2.9×` faster); 8-thread WAL write stress `160/160` intact, `0` lock errors | 
 | **Persistent BM25 index cache (`10k` chunks)** | `257.40 ms` cold → **`151.18 ms` warm** (`1.7×` faster) | 
-| **Offline mock pipeline (`70` conditions)** | `304.30 ms` (`230.0` conditions/sec), Peak Heap `1.70 MB` | 
+| **Offline mock pipeline (`70` conditions)** | `304.30 ms` (`230.0` conditions/sec), Peak Heap `1.70 MB` |
+
+## 6. v25 Code, Metric, and Mode B Sensitivity Audits (Post Hoc, `data/empirical_results/v25_reviewer_audit.json`)
+
+Executed via `scripts/audit_v25_reviewer_fixes.py` against `storage/positionscope.db` (`28,950` completed rows) and all 11 core empirical runs:
+
+### 6.1 String-Boolean Parser Audit (`parser.py`)
+
+Earlier versions of `parser.py` coerced `"abstained"` via `bool(...)`, which evaluated string `"false"` as `True` (fixed via `_parse_bool()`). Full database scan across `28,950` completed rows:
+
+| Model | Total Completed Rows | String `"false"` | String `"true"` | Affected Rate |
+|---|---:|---:|---:|---:|
+| `qwen3.5:4b` | `9,695` | `0` | `0` | `0.00%` |
+| `llama3.2:3b` | `10,500` | `0` | `0` | `0.00%` |
+| `gemma3:4b` | `6,138` | `0` | `0` | `0.00%` |
+| `llama3.2:1b` | `2,500` | `5` | `8` | `0.20%` (`str_false`) |
+
+All primary three-family results (`qwen3.5:4b`, `llama3.2:3b`, `gemma3:4b`) had **zero** string-boolean misclassification.
+
+### 6.2 Standard HotpotQA / SQuAD Article-Stripping Rescoring (`a`/`an`/`the` Removed)
+
+| Run ID | Model & Condition | Original EM -> HotpotQA-std EM (`Δ`) | Original F1 -> HotpotQA-std F1 (`Δ`) |
+|---|---|---|---|
+| `run_884a10f840ef` | `qwen3.5:4b` `10-hard` (`Q->C`) | `0.637 -> 0.651` (`+0.014`) | `0.7901 -> 0.7938` (`+0.0037`) |
+| `run_884a10f840ef` | `qwen3.5:4b` `40-hard` (`Q->C`) | `0.582 -> 0.596` (`+0.014`) | `0.7240 -> 0.7270` (`+0.0029`) |
+| `run_1e3678900320` | `qwen3.5:4b` `40-neut` (`Q->C`) | `0.649 -> 0.663` (`+0.014`) | `0.7855 -> 0.7889` (`+0.0034`) |
+| `run_2b5a87f5c8cb` | `llama3.2:3b` `10-hard` (`Q->C`) | `0.339 -> 0.344` (`+0.005`) | `0.4487 -> 0.4492` (`+0.0005`) |
+| `run_2b5a87f5c8cb` | `llama3.2:3b` `40-hard` (`Q->C`) | `0.209 -> 0.210` (`+0.001`) | `0.2909 -> 0.2907` (`-0.0002`) |
+| `run_a5c6806f7833` | `llama3.2:3b` `40-neut` (`Q->C`) | `0.235 -> 0.235` (`0.000`) | `0.3076 -> 0.3077` (`+0.0001`) |
+| `run_f62beaaf7797` | `gemma3:4b` `10-hard` (`Q->C`) | `0.302 -> 0.303` (`+0.001`) | `0.4107 -> 0.4097` (`-0.0010`) |
+| `run_f62beaaf7797` | `gemma3:4b` `40-hard` (`Q->C`) | `0.136 -> 0.137` (`+0.001`) | `0.2055 -> 0.2036` (`-0.0019`) |
+| `run_41ad214a48a8` | `gemma3:4b` `40-neut` (`Q->C`) | `0.133 -> 0.134` (`+0.001`) | `0.1898 -> 0.1880` (`-0.0019`) |
+| `run_3f223ac77ab6` | `qwen3.5:4b` `40-hard` (`C->Q`) | `0.572 -> 0.600` (`+0.028`) | `0.7255 -> 0.7303` (`+0.0048`) |
+| `run_0ae03537774a` | `llama3.2:3b` `40-hard` (`C->Q`) | `0.424 -> 0.436` (`+0.012`) | `0.5636 -> 0.5680` (`+0.0044`) |
+| `run_73f48ffc2abd` | `llama3.2:3b` `40-neut` (`C->Q`) | `0.506 -> 0.528` (`+0.022`) | `0.6556 -> 0.6622` (`+0.0067`) |
+| `run_acce08cf9ec5` | `gemma3:4b` `40-hard` (`C->Q`) | `0.356 -> 0.370` (`+0.014`) | `0.4804 -> 0.4804` (`0.0000`) |
+| `run_3784f1756736` | `gemma3:4b` `40-neut` (`C->Q`) | `0.426 -> 0.448` (`+0.022`) | `0.5565 -> 0.5594` (`+0.0029`) |
+
+### 6.3 Mode B Fixed-Cohort (`BothGold@k=10`, `n = 148`) & Cross-Model `(k = 40 - k = 10)` Slope Tests
+
+Holding the exact `n = 148` cases where BM25 already retrieved both gold passages at `k = 10` fixed removes retrieval case-mix confounding:
+
+| Model | Fixed Cohort EM (`k=10 -> 20 -> 40`) | Paired `k=40 - k=10` EM `[95% CI]` (`p`) | Fixed Cohort F1 (`k=10 -> 40`) | Paired `k=40 - k=10` F1 `[95% CI]` (`p`) |
+|---|---|---|---|---|
+| `qwen3.5:4b` | `0.6216 -> 0.6014 -> 0.5811` | `-0.0405 [-0.0811, -0.0068]` (`0.0702`) | `0.7558 -> 0.7298` | `-0.0260 [-0.0565, +0.0021]` (`0.0872`) |
+| `llama3.2:3b` | `0.5270 -> 0.5068 -> 0.5135` | `-0.0135 [-0.0811, +0.0541]` (`0.8391`) | `0.6629 -> 0.6334` | `-0.0295 [-0.0855, +0.0275]` (`0.3007`) |
+| `gemma3:4b` | `0.5068 -> 0.4324 -> 0.4122` | **`-0.0946 [-0.1622, -0.0270]` (`0.0137`)** | `0.6573 -> 0.5768` | **`-0.0804 [-0.1385, -0.0236]` (`0.0060`)** |
+
+**Direct Cross-Model End-to-End `(k = 40 - k = 10)` Slope Interaction Tests (`n = 200`, 6-Test Holm–Bonferroni):**
+
+| Pair | EM Slope Diff `[95% CI]` (`p` / `p_holm_6`) | F1 Slope Diff `[95% CI]` (`p` / `p_holm_6`) |
+|---|---|---|
+| `gemma3:4b - qwen3.5:4b` | `-0.0850 [-0.1500, -0.0200]` (`0.0162` / `0.0810`) | **`-0.0877 [-0.1469, -0.0284]` (`0.0034` / `0.0204`)** |
+| `llama3.2:3b - qwen3.5:4b` | `-0.0150 [-0.0900, +0.0550]` (`0.7864` / `0.7864`) | `-0.0391 [-0.1023, +0.0243]` (`0.2177` / `0.5171`) |
+| `gemma3:4b - llama3.2:3b` | `-0.0700 [-0.1450, +0.0050]` (`0.0950` / `0.3800`) | `-0.0486 [-0.1185, +0.0199]` (`0.1724` / `0.5171`) |

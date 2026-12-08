@@ -92,3 +92,55 @@ def token_f1(
     if not candidates:
         return 0.0
     return max(_single_f1(prediction, ref) for ref in candidates)
+
+_ARTICLE_RE = re.compile(r"\b(a|an|the)\b")
+
+
+def normalize_answer_hotpotqa(text: str) -> str:
+    """Standard SQuAD/HotpotQA normalization: lowercase, strip punctuation, remove articles."""
+    base = normalize_answer(text)
+    if not base:
+        return ""
+    no_articles = _ARTICLE_RE.sub(" ", base)
+    return _MULTI_SPACE_RE.sub(" ", no_articles).strip()
+
+
+def exact_match_hotpotqa(
+    prediction: str,
+    gold_answer: str,
+    aliases: Sequence[str] = (),
+) -> float:
+    """Secondary standard HotpotQA Exact Match (with English article removal)."""
+    norm_pred = normalize_answer_hotpotqa(prediction)
+    if not norm_pred:
+        return 0.0
+    for ref in (gold_answer, *aliases):
+        norm_ref = normalize_answer_hotpotqa(ref)
+        if _canonicalize_for_reference(norm_pred, norm_ref) == norm_ref:
+            return 1.0
+    return 0.0
+
+
+def token_f1_hotpotqa(
+    prediction: str,
+    gold_answer: str,
+    aliases: Sequence[str] = (),
+) -> float:
+    """Secondary standard HotpotQA Token F1 (with English article removal)."""
+    def _f1(pred: str, ref: str) -> float:
+        nr = normalize_answer_hotpotqa(ref)
+        np_ = _canonicalize_for_reference(normalize_answer_hotpotqa(pred), nr)
+        pt = np_.split() if np_ else []
+        rt = nr.split() if nr else []
+        if not pt and not rt:
+            return 1.0
+        if not pt or not rt:
+            return 0.0
+        overlap = sum((Counter(pt) & Counter(rt)).values())
+        if overlap == 0:
+            return 0.0
+        prec = overlap / len(pt)
+        rec = overlap / len(rt)
+        return round((2.0 * prec * rec) / (prec + rec), 6)
+
+    return max(_f1(prediction, ref) for ref in (gold_answer, *aliases))

@@ -1,6 +1,6 @@
-# Pre-Registered Statistical Analysis Plan (`v19`)
+# Documented Statistical Analysis Plan (`v19`)
 
-**Status:** Frozen prior to executing the matched natural-vs-synthetic factorial ablation and the `n = 200` / multi-family expansion.  
+**Status:** Documented analysis plan specifying estimands, bootstrap/permutation procedures, TOST equivalence margins, and falsification rules (documented after the initial 3-cell `n = 50` pilot and prior to the `n = 200` three-family expansion).  
 **Repository:** PositionScope AI  
 **Prompt Template:** `v1.1` (QA hash `3cf0327b1574dd39`; closed-book template defined in `src/positionscope/experiments/prompts.py`)  
 **Decoding & Context Controls:** `temperature = 0.0`, `seed = 42`, `max_output_tokens = 256`, `format = "json"`, `think = False`, `num_ctx = 16384` (fixed across all context lengths and strategies).
@@ -10,7 +10,7 @@
 ## 1. Study Scope & Experimental Matrix
 
 ### 1.1 Dataset & Sample Size
-- **Benchmark:** Held-out `hotpotqa_test` (`n = 200` independent multi-hop QA cases, `45` hard-negative distractors per case, `10,000`-passage corpus).
+- **Benchmark:** Held-out `hotpotqa_test` (`n = 200` independent multi-hop QA cases, up to `45` candidate hard-negative distractors stored per case (`38` used in `40`-chunk hard-negative conditions alongside `2` gold passages), `10,000`-passage corpus).
 - **Phase 1 (Pilot Controls & Natural-vs-Synthetic Factorial on `n = 50`):**
   1. `closed_book` (0-context parametric floor; 1 call/case = 50 calls/model).
   2. `gold_only` (2-chunk oracle ceiling, 0 distractors; 1 call/case = 50 calls/model).
@@ -51,7 +51,7 @@ Two-sided difference p-values (`p_two_sided_diff`) are **never** interpreted as 
 - **TOST p-value:** $p_{\text{TOST}} = \max(p_{\text{lower}}, p_{\text{upper}})$, paired with the **90% percentile bootstrap CI** (`ci90`, corresponding to two one-sided $\alpha = 0.05$ tests).
 - Equivalence is declared **iff** $p_{\text{TOST}} < \alpha_{\text{eff}}$ and the corresponding $(1 - 2\alpha_{\text{eff}})$ CI lies strictly inside `(-0.05, +0.05)`.
 - **Explicit TOST Correction-Family Policy:**
-  - **Primary Pre-Registered Check (Unadjusted Per-Model Gate, $\alpha = 0.05$, 90% CI):** Each model's matched natural-vs-synthetic F1 contrast (`lowr_matched8 − neut8`) is evaluated individually at $\alpha = 0.05$ as a standalone validity gate for that model's synthetic-filler arm.
+  - **Primary Documented Check (Unadjusted Per-Model Gate, $\alpha = 0.05$, 90% CI):** Each model's matched natural-vs-synthetic F1 contrast (`lowr_matched8 − neut8`) is evaluated individually at $\alpha = 0.05$ as a standalone validity gate for that model's synthetic-filler arm.
   - **Multi-Contrast / Multi-Metric Family (Holm–Bonferroni FWER, $m = 4$ tests per contrast family: 2 models × 2 metrics EM/F1):** Whenever claiming cross-model or multi-metric equivalence jointly, Holm–Bonferroni adjustment is applied to the $m = 4$ TOST p-values (`p_tost_holm_4`), and both raw `p_tost` and family-adjusted `p_tost_holm` are reported side-by-side.
 
 ---
