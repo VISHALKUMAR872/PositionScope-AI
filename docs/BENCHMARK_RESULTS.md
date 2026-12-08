@@ -376,3 +376,12 @@ Holding the exact `n = 148` cases where BM25 already retrieved both gold passage
 | `gemma3:4b - qwen3.5:4b` | `-0.0850 [-0.1500, -0.0200]` (`0.0162` / `0.0810`) | **`-0.0877 [-0.1469, -0.0284]` (`0.0034` / `0.0204`)** |
 | `llama3.2:3b - qwen3.5:4b` | `-0.0150 [-0.0900, +0.0550]` (`0.7864` / `0.7864`) | `-0.0391 [-0.1023, +0.0243]` (`0.2177` / `0.5171`) |
 | `gemma3:4b - llama3.2:3b` | `-0.0700 [-0.1450, +0.0050]` (`0.0950` / `0.3800`) | `-0.0486 [-0.1185, +0.0199]` (`0.1724` / `0.5171`) |
+
+### 6.4 Schema-Placement Isolation Control (`json_q_after_schema_before`, `40-hard`, Paired `n = 100`, `data/empirical_results/v26_schema_isolation_audit.json`)
+
+Keeping the JSON schema instructions before the context and moving **only `Question:`** after the 40-chunk context (`0.0%` errors, `500` calls/model, fixed `num_ctx = 16384`):
+
+| Model (Run ID) | `json_q_after_schema_before` EM / F1 | vs. `Q -> Context` $\Delta$ EM / F1 (`p_holm_8`) | vs. `json_q_after` $\Delta$ EM / F1 (`p_two_sided`) | Paired `?0.05` TOST vs. `json_q_after` |
+|---|---|---|---|---|
+| `gemma3:4b` (`run_e4fa4b089730`) | `0.338 / 0.465` (`0.43->0.29->0.27->0.24->0.46`) | `+0.226 / +0.287` (`0.0008` / `0.0008`) | `-0.018 / -0.016` (`0.412` / `0.382`) | F1 **Equivalent** (`p_tost = 0.0271`); EM borderline (`0.0548`) |
+| `llama3.2:3b` (`run_c71b6e3ef2b9`) | `0.440 / 0.582` (`0.46->0.43->0.40->0.43->0.48`) | `+0.240 / +0.313` (`0.0008` / `0.0008`) | `+0.016 / +0.018` (`0.442` / `0.306`) | EM & F1 **Equivalent** (`p_tost = 0.0321` / `0.0345`) |

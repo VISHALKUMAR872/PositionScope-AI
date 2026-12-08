@@ -1,0 +1,242 @@
+{
+  "gemma3:4b": {
+    "n_cases": 100,
+    "isolated_run_csv": "run_e4fa4b089730_gemma3_4b_json_q_after_schema_before.csv",
+    "schema_before_minus_q_before": {
+      "mean_a_em": 0.112,
+      "mean_b_em": 0.338,
+      "em": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.226,
+        "ci90": [
+          0.164,
+          0.29
+        ],
+        "ci95": [
+          0.152,
+          0.302
+        ],
+        "p_lower_boot": 0.0001,
+        "p_upper_boot": 1.0,
+        "p_tost_boot": 1.0,
+        "p_lower_perm": 0.0001,
+        "p_upper_perm": 1.0,
+        "p_tost_perm": 1.0,
+        "p_two_sided_diff": 0.0001,
+        "equivalent": false,
+        "conclusion": "significantly_different",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 0.0008
+      },
+      "mean_a_f1": 0.1776,
+      "mean_b_f1": 0.4648,
+      "f1": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.287191,
+        "ci90": [
+          0.228236,
+          0.347542
+        ],
+        "ci95": [
+          0.216728,
+          0.358794
+        ],
+        "p_lower_boot": 0.0001,
+        "p_upper_boot": 1.0,
+        "p_tost_boot": 1.0,
+        "p_lower_perm": 0.0001,
+        "p_upper_perm": 1.0,
+        "p_tost_perm": 1.0,
+        "p_two_sided_diff": 0.0001,
+        "equivalent": false,
+        "conclusion": "significantly_different",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 0.0008
+      }
+    },
+    "schema_before_minus_q_after": {
+      "mean_a_em": 0.356,
+      "mean_b_em": 0.338,
+      "em": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": -0.018,
+        "ci90": [
+          -0.05,
+          0.014
+        ],
+        "ci95": [
+          -0.056,
+          0.02
+        ],
+        "p_lower_boot": 0.054795,
+        "p_upper_boot": 0.0004,
+        "p_tost_boot": 0.054795,
+        "p_lower_perm": 0.052595,
+        "p_upper_perm": 0.0002,
+        "p_tost_perm": 0.052595,
+        "p_two_sided_diff": 0.411859,
+        "equivalent": false,
+        "conclusion": "inconclusive",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 1.0
+      },
+      "mean_a_f1": 0.4804,
+      "mean_b_f1": 0.4648,
+      "f1": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": -0.015643,
+        "ci90": [
+          -0.044646,
+          0.012936
+        ],
+        "ci95": [
+          -0.050556,
+          0.018936
+        ],
+        "p_lower_boot": 0.027097,
+        "p_upper_boot": 0.0002,
+        "p_tost_boot": 0.027097,
+        "p_lower_perm": 0.026697,
+        "p_upper_perm": 0.0001,
+        "p_tost_perm": 0.026697,
+        "p_two_sided_diff": 0.382362,
+        "equivalent": true,
+        "conclusion": "equivalent",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 1.0
+      }
+    }
+  },
+  "llama3.2:3b": {
+    "n_cases": 100,
+    "isolated_run_csv": "run_c71b6e3ef2b9_llama3.2_3b_json_q_after_schema_before.csv",
+    "schema_before_minus_q_before": {
+      "mean_a_em": 0.2,
+      "mean_b_em": 0.44,
+      "em": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.24,
+        "ci90": [
+          0.184,
+          0.3
+        ],
+        "ci95": [
+          0.172,
+          0.312
+        ],
+        "p_lower_boot": 0.0001,
+        "p_upper_boot": 1.0,
+        "p_tost_boot": 1.0,
+        "p_lower_perm": 0.0001,
+        "p_upper_perm": 1.0,
+        "p_tost_perm": 1.0,
+        "p_two_sided_diff": 0.0001,
+        "equivalent": false,
+        "conclusion": "significantly_different",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 0.0008
+      },
+      "mean_a_f1": 0.2694,
+      "mean_b_f1": 0.5819,
+      "f1": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.3125,
+        "ci90": [
+          0.253129,
+          0.372803
+        ],
+        "ci95": [
+          0.242753,
+          0.384248
+        ],
+        "p_lower_boot": 0.0001,
+        "p_upper_boot": 1.0,
+        "p_tost_boot": 1.0,
+        "p_lower_perm": 0.0001,
+        "p_upper_perm": 1.0,
+        "p_tost_perm": 1.0,
+        "p_two_sided_diff": 0.0001,
+        "equivalent": false,
+        "conclusion": "significantly_different",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 0.0008
+      }
+    },
+    "schema_before_minus_q_after": {
+      "mean_a_em": 0.424,
+      "mean_b_em": 0.44,
+      "em": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.016,
+        "ci90": [
+          -0.014,
+          0.046
+        ],
+        "ci95": [
+          -0.018,
+          0.052
+        ],
+        "p_lower_boot": 0.0002,
+        "p_upper_boot": 0.032097,
+        "p_tost_boot": 0.032097,
+        "p_lower_perm": 0.0002,
+        "p_upper_perm": 0.030497,
+        "p_tost_perm": 0.030497,
+        "p_two_sided_diff": 0.442456,
+        "equivalent": true,
+        "conclusion": "equivalent",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 1.0
+      },
+      "mean_a_f1": 0.5636,
+      "mean_b_f1": 0.5819,
+      "f1": {
+        "n": 100,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.018312,
+        "ci90": [
+          -0.010501,
+          0.046667
+        ],
+        "ci95": [
+          -0.016004,
+          0.052638
+        ],
+        "p_lower_boot": 0.0001,
+        "p_upper_boot": 0.034497,
+        "p_tost_boot": 0.034497,
+        "p_lower_perm": 0.0001,
+        "p_upper_perm": 0.036296,
+        "p_tost_perm": 0.036296,
+        "p_two_sided_diff": 0.306069,
+        "equivalent": true,
+        "conclusion": "equivalent",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000,
+        "p_two_sided_diff_holm_8": 1.0
+      }
+    }
+  }
+}

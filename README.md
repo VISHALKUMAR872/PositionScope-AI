@@ -81,8 +81,8 @@ All confidence intervals and hypothesis tests cluster at the unique `case_id` le
 Six versioned prompt templates are implemented in `src/positionscope/experiments/prompts.py`:
 
 - `default` (`v1.1`, QA hash `3cf0327b1574dd39`): Question and JSON schema placed before document context (`Q -> Context`); abstention permitted.
-- `json_q_after`: Document context placed before both the question and JSON-schema block (`Context -> Q`); abstention permitted. *(Note: moving both the question and schema block confounds query distance with schema-instruction distance.)*
-- `json_q_after_schema_before`: JSON schema kept before document context while only `Question:` moves after context (implemented in v25 for future unconfounded ablations; not yet executed).
+- `json_q_after`: Document context placed before both the question and JSON-schema block (`Context -> Q`); abstention permitted.
+- `json_q_after_schema_before`: JSON schema kept before document context while only `Question:` moves after context (executed at `40-hard`, `n = 100` on `gemma3:4b` and `llama3.2:3b` to isolate query distance from schema placement; Section 6.1).
 - `json_q_sandwich`: Question placed before and repeated after document context (implemented; unreported).
 - `forced_answer`: `Q -> Context` with explicit instruction prohibiting abstention.
 - `forced_answer_q_after`: `Context -> Q` prohibiting abstention.
@@ -173,6 +173,9 @@ Moving the question and JSON-schema block from before the 40-chunk context (`def
 | `llama3.2:3b - 1b` (`40-neut C->Q`) | `+0.280 [+0.200, +0.360]` | `0.0010` | `+0.324 [+0.251, +0.399]` | `0.0010` | — |
 
 *(Top 7 rows: 14-test Holm--Bonferroni family `p_holm_14`; bottom 4 rows: 10-test Holm--Bonferroni family `p_holm_10`. Note: `llama3.2:1b` `C->Q` topical `hard - neut` is `-0.016` EM / `-0.014` F1, `p_holm_10 = 1.0`.)*
+
+**Schema-Placement Isolation Control (`json_q_after_schema_before`, `40-hard`, paired `n = 100`, `data/empirical_results/v26_schema_isolation_audit.json`):** Keeping the JSON schema before the context and moving **only `Question:`** to the end reproduces the full rescue on both `gemma3:4b` (`run_e4fa4b089730`: EM `0.338` / F1 `0.465`; `+0.226` EM / `+0.287` F1 vs. `Q -> Context`, `p_holm_8 = 0.0008`; 5-bin `0.43 -> 0.29 -> 0.27 -> 0.24 -> 0.46`, Gap `0.175`) and `llama3.2:3b` (`run_c71b6e3ef2b9`: EM `0.440` / F1 `0.582`; `+0.240` EM / `+0.313` F1 vs. `Q -> Context`, `p_holm_8 = 0.0008`; 5-bin `0.46 -> 0.43 -> 0.40 -> 0.43 -> 0.48`, Range `0.080`). Against `json_q_after`, both models pass formal paired `?0.05` TOST equivalence on F1 (`gemma3:4b` diff `-0.0156`, 90% CI `[-0.0446, +0.0129]`, `p_tost = 0.0271`; `llama3.2:3b` diff `+0.0183`, 90% CI `[-0.0105, +0.0467]`, `p_tost = 0.0345`, and EM `+0.0160`, `p_tost = 0.0321`), confirming that query-to-decoding distance?not schema placement?drives the effect.
+
 
 ### 6.2 Documented `n = 200` Question-First Study (`Q -> Context`, 10,200 Calls)
 
@@ -368,7 +371,7 @@ streamlit run app.py
 
 ## 11. Limitations and Known Issues
 
-1. **Incomplete `Context -> Q` design & schema co-movement:** `Context -> Q` (`json_q_after`) was run post hoc at $n = 100$ for `40-hard` and `40-neutral` only (not `10-hard`, `gold_only`, or `closed_book`), so neutral-expansion decomposition and ceiling normalization are not directly measured within `Context -> Q`. Moreover, `json_q_after` co-moves both the question and the JSON-schema instructions to the end of the prompt; `json_q_after_schema_before` is implemented to unconfound these two factors in future runs.
+1. **Incomplete `Context -> Q` grid:** `Context -> Q` (`json_q_after`) was run post hoc at $n = 100$ for `40-hard` and `40-neutral` only (not `10-hard`, `gold_only`, or `closed_book`), so neutral-expansion decomposition and ceiling normalization are not directly measured within `Context -> Q` (though schema co-movement is ruled out at `40-hard` via `json_q_after_schema_before`).
 2. **Model scale and quantization:** Evaluated models are quantized 1B--4.2B local models (`Q4_K_M`). Extending the within-family scale contrast beyond `llama3.2:1b` vs. `3b` to ≥ 7B–70B models and `Q4` vs. `Q8` quantization remains future work.
 3. **Single benchmark domain:** All real-LLM experiments use multi-hop Wikipedia QA (`hotpotqa_test`). Generalization to single-hop, domain-specific, or longer (≥ 32k) documents is not yet tested.
 4. **Pilot sample size for TOST equivalence:** The 2×2 filler-type factorial and 5-point dose-response studies were executed on $n = 50$ cases under `Q -> Context`; strict $\pm 0.05$ F1 TOST equivalence remains inconclusive at $n = 50$, and the planned $n = 200$ natural low-relevance expansion was not run.
