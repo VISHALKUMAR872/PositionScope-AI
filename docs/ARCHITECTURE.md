@@ -22,7 +22,7 @@ flowchart TB
     subgraph CORE["Application & Experimental Engine (src/positionscope/)"]
         ING["ingestion (extractors, chunker)"]
         DS["datasets (synthetic, importer, validator)"]
-        RET["retrieval (bm25, dense, hybrid, reranker)"]
+        RET["retrieval (bm25, dense, hybrid, reranker, cache)"]
         CTX["context (token_counter, positioner, strategies)"]
         EXP["experiments (prompts, parser, planner, runner)"]
         EVAL["evaluation (answer, evidence, position, stats)"]
@@ -32,7 +32,7 @@ flowchart TB
     subgraph INFRA["Infrastructure Layer"]
         PROV["providers (Mock, Ollama, OpenAI-Compatible)"]
         DB["persistence (SQLite Database & Repository)"]
-        FS["Local Storage (storage/uploads, positionscope.db)"]
+        FS["Local Storage (storage/uploads, storage/indexes, positionscope.db)"]
     end
 
     UI --> CORE
@@ -185,5 +185,5 @@ sequenceDiagram
 | **Persistence Engine** | Python stdlib `sqlite3` + explicit SQL repositories | SQLAlchemy / PostgreSQL | Zero ORM version friction across Python 3.11–3.13, instant file portability, incremental durability; single-writer concurrency only. |
 | **Evidence Positioning** | Exact $O(N)$ prefix-sum token-midpoint search | Naive chunk-index placement | Guarantees closest achievable token position even when chunk lengths vary drastically; stores actual measured fraction. |
 | **Retrieval Fallback** | Pure-Python Okapi BM25 + TF-IDF cosine + optional SentenceTransformers/FAISS | Mandatory PyTorch/FAISS install | Keeps setup fast (~5s install) and offline-testable while supporting neural embeddings when installed. |
-| **Execution Concurrency** | Sequential loop with bounded retries | Unbounded `asyncio` / thread pool | Prevents API rate-limit storms and preserves deterministic execution order; slower wall-clock time on high-latency cloud models. |
+| **Execution Concurrency** | Bounded thread-pool workers (`--workers`) + SQLite WAL + crash resume | Unbounded `asyncio` | Balances local GPU/API throughput with deterministic result ordering and crash-safe persistence (`160/160` 8-thread WAL stress test). |
 | **Schema Validation** | Pydantic v1/v2 `CompatModel` + conditional `@field_validator` | Hard-locking to Pydantic v1 or v2 | Runs cleanly on both Pydantic `1.10.x` and `2.x` with zero deprecation warnings on v2. |
