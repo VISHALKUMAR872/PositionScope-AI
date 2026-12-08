@@ -394,3 +394,12 @@ Running `gold_only` (`100` calls) and `10-hard` (`500` calls) directly under `js
 |---|---|---|---|---|---|---|
 | `llama3.2:3b` | `0.560 / 0.719` | `0.494 / 0.664` (`89.9%`) | `0.506 / 0.656` (`88.4%`) | `0.424 / 0.564` (`71.7%`) | `-0.008` (`0.704` / `1.000`) | **`-0.092`** (`0.0004` / **`0.0032`**) |
 | `gemma3:4b` | `0.640 / 0.791` | `0.488 / 0.622` (`70.8%`) | `0.426 / 0.557` (`59.6%`) | `0.356 / 0.480` (`46.4%`) | `-0.065` (`0.0156` / `0.0624`) | **`-0.076`** (`0.0005` / **`0.0035`**) |
+
+### 6.6 Mitigation Sweep: `balanced_edge` (Mode B, `k = 40`, `n = 200`) & `json_q_sandwich` (Mode A, `40-hard`, `n = 100`, `data/empirical_results/v28_mitigation_sweep.json`)
+
+| Comparison (Run ID) | Base EM / F1 | Mitigation EM / F1 | Paired $\Delta$ EM (`p` / `p_holm_8`) | Paired $\Delta$ F1 (`p` / `p_holm_8`) | Paired `?0.05` TOST Conclusion |
+|---|---|---|---|---|---|
+| Mode B `balanced_edge` vs. `relevance_first`, `gemma3:4b` (`run_1362164d2777`, `n = 200`) | `0.350 / 0.487` | `0.345 / 0.481` | `-0.005` (`1.000` / `1.000`) | `-0.006` (`0.817` / `1.000`) | **Equivalent** on EM (`p_tost = 0.0469`) & F1 (`0.0331`) |
+| Mode B `balanced_edge` vs. `relevance_first`, `llama3.2:3b` (`run_ee130b0a861a`, `n = 200`) | `0.450 / 0.575` | `0.405 / 0.531` | `-0.045` (`0.108` / `0.325`) | `-0.044` (`0.051` / `0.203`) | Inconclusive (trends negative) |
+| Mode A `json_q_sandwich` vs. `default`, `gemma3:4b` (`run_9d3ca25bd9d8`, `n = 100`) | `0.112 / 0.178` | `0.278 / 0.402` | **`+0.166`** (`0.0001` / **`0.0008`**) | **`+0.224`** (`0.0001` / **`0.0008`**) | Significantly better than `Q -> Context` |
+| Mode A `json_q_sandwich` vs. `json_q_after`, `gemma3:4b` (`run_9d3ca25bd9d8`, `n = 100`) | `0.356 / 0.480` | `0.278 / 0.402` | `-0.078` (`0.0265` / `0.1325`) | `-0.079` (`0.0172` / `0.1032`) | Nominally worse than pure `Context -> Q` |

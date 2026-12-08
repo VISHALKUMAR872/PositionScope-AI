@@ -1,0 +1,242 @@
+{
+  "mode_b_balanced_edge_vs_relevance_first_gemma3:4b": {
+    "n_cases": 200,
+    "mitigation_csv": "run_1362164d2777_gemma3_4b_json_q_after.csv",
+    "base_em": 0.35,
+    "mit_em": 0.345,
+    "em": {
+      "n": 200,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.005,
+      "ci90": [
+        -0.045,
+        0.035
+      ],
+      "ci95": [
+        -0.055,
+        0.045
+      ],
+      "p_lower_boot": 0.046895,
+      "p_upper_boot": 0.020298,
+      "p_tost_boot": 0.046895,
+      "p_lower_perm": 0.042796,
+      "p_upper_perm": 0.019598,
+      "p_tost_perm": 0.042796,
+      "p_two_sided_diff": 1.0,
+      "equivalent": true,
+      "conclusion": "equivalent",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 1.0
+    },
+    "base_f1": 0.4867,
+    "mit_f1": 0.481,
+    "f1": {
+      "n": 200,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.005667,
+      "ci90": [
+        -0.045714,
+        0.033912
+      ],
+      "ci95": [
+        -0.052908,
+        0.040913
+      ],
+      "p_lower_boot": 0.033097,
+      "p_upper_boot": 0.011099,
+      "p_tost_boot": 0.033097,
+      "p_lower_perm": 0.032497,
+      "p_upper_perm": 0.010099,
+      "p_tost_perm": 0.032497,
+      "p_two_sided_diff": 0.816618,
+      "equivalent": true,
+      "conclusion": "equivalent",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 1.0
+    }
+  },
+  "mode_b_balanced_edge_vs_relevance_first_llama3.2:3b": {
+    "n_cases": 200,
+    "mitigation_csv": "run_ee130b0a861a_llama3.2_3b_json_q_after.csv",
+    "base_em": 0.45,
+    "mit_em": 0.405,
+    "em": {
+      "n": 200,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.045,
+      "ci90": [
+        -0.085,
+        -0.005
+      ],
+      "ci95": [
+        -0.095,
+        0.005
+      ],
+      "p_lower_boot": 0.463754,
+      "p_upper_boot": 0.0002,
+      "p_tost_boot": 0.463754,
+      "p_lower_perm": 0.422058,
+      "p_upper_perm": 0.0001,
+      "p_tost_perm": 0.422058,
+      "p_two_sided_diff": 0.108189,
+      "equivalent": false,
+      "conclusion": "inconclusive",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.324567
+    },
+    "base_f1": 0.5748,
+    "mit_f1": 0.5307,
+    "f1": {
+      "n": 200,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.044119,
+      "ci90": [
+        -0.080342,
+        -0.007964
+      ],
+      "ci95": [
+        -0.087832,
+        -0.001326
+      ],
+      "p_lower_boot": 0.39566,
+      "p_upper_boot": 0.0001,
+      "p_tost_boot": 0.39566,
+      "p_lower_perm": 0.40186,
+      "p_upper_perm": 0.0001,
+      "p_tost_perm": 0.40186,
+      "p_two_sided_diff": 0.050695,
+      "equivalent": false,
+      "conclusion": "inconclusive",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.20278
+    }
+  },
+  "mode_a_sandwich_vs_q_after_gemma3:4b": {
+    "n_cases": 100,
+    "mitigation_csv": "run_9d3ca25bd9d8_gemma3_4b_json_q_sandwich.csv",
+    "base_em": 0.356,
+    "mit_em": 0.278,
+    "em": {
+      "n": 100,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.078,
+      "ci90": [
+        -0.134,
+        -0.022
+      ],
+      "ci95": [
+        -0.144,
+        -0.01
+      ],
+      "p_lower_boot": 0.80272,
+      "p_upper_boot": 0.0003,
+      "p_tost_boot": 0.80272,
+      "p_lower_perm": 0.793221,
+      "p_upper_perm": 0.0001,
+      "p_tost_perm": 0.793221,
+      "p_two_sided_diff": 0.026497,
+      "equivalent": false,
+      "conclusion": "significantly_different",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.132485
+    },
+    "base_f1": 0.4804,
+    "mit_f1": 0.4015,
+    "f1": {
+      "n": 100,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": -0.078906,
+      "ci90": [
+        -0.13367,
+        -0.024567
+      ],
+      "ci95": [
+        -0.143814,
+        -0.013424
+      ],
+      "p_lower_boot": 0.815918,
+      "p_upper_boot": 0.0002,
+      "p_tost_boot": 0.815918,
+      "p_lower_perm": 0.806519,
+      "p_upper_perm": 0.0003,
+      "p_tost_perm": 0.806519,
+      "p_two_sided_diff": 0.017198,
+      "equivalent": false,
+      "conclusion": "significantly_different",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.103188
+    }
+  },
+  "mode_a_sandwich_vs_default_gemma3:4b": {
+    "n_cases": 100,
+    "mitigation_csv": "run_9d3ca25bd9d8_gemma3_4b_json_q_sandwich.csv",
+    "base_em": 0.112,
+    "mit_em": 0.278,
+    "em": {
+      "n": 100,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": 0.166,
+      "ci90": [
+        0.112,
+        0.222
+      ],
+      "ci95": [
+        0.102,
+        0.232
+      ],
+      "p_lower_boot": 0.0001,
+      "p_upper_boot": 0.9998,
+      "p_tost_boot": 0.9998,
+      "p_lower_perm": 0.0001,
+      "p_upper_perm": 0.9998,
+      "p_tost_perm": 0.9998,
+      "p_two_sided_diff": 0.0001,
+      "equivalent": false,
+      "conclusion": "significantly_different",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.0008
+    },
+    "base_f1": 0.1776,
+    "mit_f1": 0.4015,
+    "f1": {
+      "n": 100,
+      "margin": 0.05,
+      "alpha": 0.05,
+      "mean_diff": 0.223927,
+      "ci90": [
+        0.16801,
+        0.281495
+      ],
+      "ci95": [
+        0.157558,
+        0.292533
+      ],
+      "p_lower_boot": 0.0001,
+      "p_upper_boot": 1.0,
+      "p_tost_boot": 1.0,
+      "p_lower_perm": 0.0001,
+      "p_upper_perm": 1.0,
+      "p_tost_perm": 1.0,
+      "p_two_sided_diff": 0.0001,
+      "equivalent": false,
+      "conclusion": "significantly_different",
+      "bootstrap_iterations": 10000,
+      "permutation_iterations": 10000,
+      "p_two_sided_diff_holm": 0.0008
+    }
+  }
+}

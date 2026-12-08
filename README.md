@@ -83,7 +83,7 @@ Six versioned prompt templates are implemented in `src/positionscope/experiments
 - `default` (`v1.1`, QA hash `3cf0327b1574dd39`): Question and JSON schema placed before document context (`Q -> Context`); abstention permitted.
 - `json_q_after`: Document context placed before both the question and JSON-schema block (`Context -> Q`); abstention permitted.
 - `json_q_after_schema_before`: JSON schema kept before document context while only `Question:` moves after context (executed at `40-hard`, `n = 100` on `gemma3:4b` and `llama3.2:3b` to isolate query distance from schema placement; Section 6.1).
-- `json_q_sandwich`: Question placed before and repeated after document context (implemented; unreported).
+- `json_q_sandwich`: Question placed before and repeated after document context (evaluated at `40-hard`, `n = 100` on `gemma3:4b`; Section 6.4).
 - `forced_answer`: `Q -> Context` with explicit instruction prohibiting abstention.
 - `forced_answer_q_after`: `Context -> Q` prohibiting abstention.
 
@@ -227,6 +227,11 @@ From `data/empirical_results/v22_optimal_k.json` and `data/empirical_results/v25
 - **Within-model end-to-end `k = 10 vs. k = 40` on `gemma3:4b`:** Paired `k = 10` minus `k = 40` F1 is `+0.038 [-0.010, +0.085]` ($p = 0.1245$, not statistically significant on its own), while $k = 10$ reduces mean latency from `5.82s` to `3.49s` and median prompt tokens from `7,014` to `1,779`.
 - **Fixed-cohort reader degradation (`BothGold@k=10`, $n = 148$ identical cases):** Removing retrieval case-mix confounding confirms a statistically significant reader drop from $k = 10 \to 40$ on `gemma3:4b` (`0.507 -> 0.412` EM, $p = 0.0137$; `0.657 -> 0.577` F1, $p = 0.0060$), whereas `qwen3.5:4b` and `llama3.2:3b` show no statistically significant fixed-cohort drop.
 - **Direct cross-model end-to-end $(k = 40 - k = 10)$ slope tests ($n = 200$, 6-test Holm--Bonferroni):** `gemma3:4b - qwen3.5:4b` diverges significantly on F1 (`-0.088 [-0.147, -0.028]`, $p = 0.0034$, **`p_holm_6 = 0.0204`**; EM `-0.085 [-0.150, -0.020]`, $p = 0.0162$, `p_holm_6 = 0.0810`), while `llama3.2:3b` does not diverge significantly from either `qwen3.5:4b` (`p_holm_6 >= 0.517`) or `gemma3:4b` (`p_holm_6 >= 0.380`).
+
+- **Mitigation tests (`data/empirical_results/v28_mitigation_sweep.json`, paired `?0.05` TOST):**
+  - *Mode B `balanced_edge` vs. `relevance_first` (`k = 40`, `n = 200`, `Context -> Q`):* On `gemma3:4b` (`run_1362164d2777`), edge reordering yields `0.345 / 0.481` vs. `0.350 / 0.487`?**formally equivalent within `?0.05`** on both EM (`p_tost = 0.0469`) and F1 (`p_tost = 0.0331`), failing to rescue Gemma at `k = 40`. On `llama3.2:3b` (`run_ee130b0a861a`), `balanced_edge` trends negative (`0.405 / 0.531` vs. `0.450 / 0.575`, `-0.044` F1, 95% CI `[-0.088, -0.001]`, raw `p = 0.0507`, `p_holm_8 = 0.203`).
+  - *Mode A `json_q_sandwich` (`40-hard`, `n = 100`, `gemma3:4b`, `run_9d3ca25bd9d8`):* Repeating the question before and after context (`0.278 / 0.402`) beats `default` (`+0.166` EM / `+0.224` F1, `p_holm_8 = 0.0008`), but underperforms pure `json_q_after` (`-0.078` EM raw `p = 0.0265` / `p_holm_8 = 0.1325`; `-0.079` F1 raw `p = 0.0172` / `p_holm_8 = 0.1032`). Pure `Context -> Q` + compact top-`k` (`k <= 10`) outperforms both `balanced_edge` and `json_q_sandwich`.
+
 
 ### 6.5 Pilot Mechanistic Studies ($n = 50$ Subset) and Paired 10k-Passage Retrieval ($n = 200$)
 
