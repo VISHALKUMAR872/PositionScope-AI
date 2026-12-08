@@ -385,3 +385,12 @@ Keeping the JSON schema instructions before the context and moving **only `Quest
 |---|---|---|---|---|
 | `gemma3:4b` (`run_e4fa4b089730`) | `0.338 / 0.465` (`0.43->0.29->0.27->0.24->0.46`) | `+0.226 / +0.287` (`0.0008` / `0.0008`) | `-0.018 / -0.016` (`0.412` / `0.382`) | F1 **Equivalent** (`p_tost = 0.0271`); EM borderline (`0.0548`) |
 | `llama3.2:3b` (`run_c71b6e3ef2b9`) | `0.440 / 0.582` (`0.46->0.43->0.40->0.43->0.48`) | `+0.240 / +0.313` (`0.0008` / `0.0008`) | `+0.016 / +0.018` (`0.442` / `0.306`) | EM & F1 **Equivalent** (`p_tost = 0.0321` / `0.0345`) |
+
+### 6.5 Within-Layout `Context -> Q` Decomposition & Ceiling Normalization (`n = 100`, `data/empirical_results/v27_c_to_q_full_decomposition.json`)
+
+Running `gold_only` (`100` calls) and `10-hard` (`500` calls) directly under `json_q_after` (`run_46f629a6e541` on `llama3.2:3b`, `run_ba394742b4fa` on `gemma3:4b`, `0.0%` errors, fixed `num_ctx = 16384`):
+
+| Model | `gold_only` (`C->Q`) EM / F1 | `10-hard` (`C->Q`) EM / F1 (Norm. F1) | `40-neut` (`C->Q`) EM / F1 (Norm. F1) | `40-hard` (`C->Q`) EM / F1 (Norm. F1) | `10 -> 40_neut` F1 (`p` / `p_holm_8`) | `40_neut -> 40_hard` F1 (`p` / `p_holm_8`) |
+|---|---|---|---|---|---|---|
+| `llama3.2:3b` | `0.560 / 0.719` | `0.494 / 0.664` (`89.9%`) | `0.506 / 0.656` (`88.4%`) | `0.424 / 0.564` (`71.7%`) | `-0.008` (`0.704` / `1.000`) | **`-0.092`** (`0.0004` / **`0.0032`**) |
+| `gemma3:4b` | `0.640 / 0.791` | `0.488 / 0.622` (`70.8%`) | `0.426 / 0.557` (`59.6%`) | `0.356 / 0.480` (`46.4%`) | `-0.065` (`0.0156` / `0.0624`) | **`-0.076`** (`0.0005` / **`0.0035`**) |
