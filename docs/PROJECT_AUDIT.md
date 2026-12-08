@@ -1,8 +1,7 @@
 # PositionScope AI — Repository Implementation Audit
 
-**Audit Date:** 2026-12-01  
-**Audit Scope:** Full static AST inspection, SQLite schema audit, dependency review, test execution, and security control verification of `positionscope-ai/`.  
-**Source Code Policy:** No application source files were modified during this audit.
+**Audit Date:** 2026-12-08 (`v0.25.0`)  
+**Audit Scope:** Static AST inventory, SQLite WAL schema audit, dependency review, CI gate verification, and empirical feature verification of `positionscope-ai/`.
 
 ---
 
@@ -10,56 +9,50 @@
 
 | Metric | Measured Value | Method |
 |---|---|---|
-| Total Python source files (`app.py`, `pages/`, `src/`) | `56` (48 in `src/`, 7 in `pages/`, 1 `app.py`) | AST filesystem scan |
-| Total source lines (including blank/comments) | `7,360` | Line count |
-| Non-blank, non-comment source lines | `6,416` | Line count |
-| Classes in source | `39` | Python `ast` |
-| Functions / methods in source | `168` | Python `ast` |
-| Test files (`tests/`) | `8` (`788` lines, `25` test methods) | Python `ast` |
-| SQLite tables / indexes | `8` tables / `8` indexes | `database.py` schema audit |
-| Pinned runtime dependencies (`requirements.txt`) | `13` | `requirements.txt` inspection |
-| HTTP/REST backend server endpoints | `0` (Streamlit monolithic app; outbound HTTP client only) | Codebase inspection |
-| Dockerfile / docker-compose / CI workflows | `0` (`NOT PRESENT`) | Filesystem inspection |
-| `LICENSE` file | `None` (`NOT ESTABLISHED`) | Filesystem inspection |
+| Total Python application files (`app.py`, `pages/`, `src/`) | `57` (`49` in `src/`, `7` in `pages/`, `1` `app.py`) | AST filesystem scan |
+| Reproducible experiment & analysis scripts (`scripts/`) | `16` | Filesystem scan |
+| Total application source lines (including blank/comments) | `10,082` | Line count |
+| Non-blank, non-comment application source lines | `8,866` | Line count |
+| Classes in application source | `41` | Python `ast` |
+| Functions / methods in application source | `226` | Python `ast` |
+| Test files (`tests/`) | `25` (`3,294` lines, `87` test functions) | Python `ast` |
+| Measured branch coverage (`pytest --cov-branch`) | `86.07%` (`3,421` stmts / `988` branches; CI gate `>= 80%`) | `pytest-cov` (Python `3.13.5`) |
+| SQLite tables / indexes | `8` tables / `8` indexes (WAL mode) | `database.py` schema audit |
+| Core runtime dependencies (`requirements.txt`) | `11` (`0` CVEs via `pip-audit`) | `requirements.txt` + `pip-audit` |
+| Containerization, CI & License | `Dockerfile`, `Makefile`, `.github/workflows/ci.yml`, `LICENSE` (MIT), `CITATION.cff` | Filesystem inspection |
 
 ---
 
 ## 2. Feature Implementation Matrix
 
-| Feature Area | Status | Evidence in Repository | Notes / Gaps |
+| Feature Area | Status | Evidence in Repository | Notes |
 |---|---|---|---|
-| Controlled / Oracle-Context Mode (Mode A) | **IMPLEMENTED** | `src/positionscope/experiments/runner.py`, `context/positioner.py` | Holds question, gold evidence, distractors, and distractor order fixed across `0/25/50/75/100%` bins. |
-| Token-Aware Placement & Actual Position Measurement | **IMPLEMENTED** | `src/positionscope/context/positioner.py` | $O(N)$ prefix-sum slot search; stores both `requested_position` and `actual_position`. |
-| Context Strategies (5 total) | **IMPLEMENTED** | `src/positionscope/context/strategies.py` | `baseline_order`, `oracle_relevance_first`/`relevance_first`, `balanced_edge`, `random_order`, `hierarchical`. |
-| End-to-End RAG Mode (Mode B) | **IMPLEMENTED** | `src/positionscope/retrieval/`, `experiments/runner.py` | Separates retrieval (`Recall@K`) from generation failures (`evidence_metrics.py`). |
-| BM25 Lexical Retrieval | **IMPLEMENTED** | `src/positionscope/retrieval/bm25.py` | Pure-Python Okapi BM25 with stable `chunk_id` tie-breaking. |
-| Dense & Hybrid Retrieval + Reranker | **PARTIALLY IMPLEMENTED** | `retrieval/dense.py`, `retrieval/hybrid.py`, `retrieval/reranker.py` | Deterministic TF-IDF cosine + RRF + lexical reranker work out of the box; optional `sentence-transformers` + `faiss-cpu` neural path is wired (`prefer_neural=True`) but not enabled by default in UI or tested with neural weights (`NOT VERIFIED`). |
-| Document Ingestion (PDF, DOCX, TXT) | **IMPLEMENTED** | `src/positionscope/ingestion/extractors.py`, `chunker.py` | `pypdf` (or optional `PyMuPDF`), `python-docx`, UTF-8/latin-1 TXT; PDF & DOCX paths are implemented but automated tests currently exercise TXT only. |
-| Built-in Synthetic Benchmarks (Single & Multi-Evidence) | **IMPLEMENTED** | `src/positionscope/datasets/synthetic.py` | `synthetic_v1` (30 cases, 50 chunks) and `synthetic_multi_v1` (5 two-evidence cases, 50 chunks). |
-| Custom JSONL/CSV Import & Manual QA Builder | **IMPLEMENTED** | `datasets/importer.py`, `datasets/validator.py`, `pages/3_Datasets.py` | Row-level validation errors; never silently drops invalid rows. |
-| LLM Provider Abstraction (`Mock`, `Ollama`, `OpenAI-Compatible`) | **IMPLEMENTED** | `src/positionscope/providers/` | `MockLLMProvider` and `OpenAICompatibleProvider` (NVIDIA NIM) verified live; `OllamaProvider` implemented and compile-checked, live local Ollama server run `NOT VERIFIED`. |
-| Answer, Evidence, Position-Bias & Statistical Metrics | **IMPLEMENTED** | `src/positionscope/evaluation/` | EM, Token F1, Recall@K, Evidence P/R, Edge-to-Middle Gap, Position Range, 95% Bootstrap CIs, Exact McNemar, Paired Permutation test. |
-| SQLite Incremental Persistence | **IMPLEMENTED** | `src/positionscope/persistence/database.py`, `repositories.py` | Persists each `TestCaseResult` immediately upon completion. |
-| Streamlit 7-Page Workbench + Plotly Charts | **IMPLEMENTED** | `app.py`, `pages/1_Overview.py`..`7_Settings.py`, `reporting/charts.py` | Verified live on Windows Python 3.13.5. |
-| CSV, JSON, and PDF Experiment Exports | **IMPLEMENTED** | `src/positionscope/reporting/exports.py`, `pdf_report.py` | CSV, JSON bundle, and `fpdf2` PDF report verified on live runs. |
-| Multi-User Authentication / RBAC | **PLANNED** | None | Not implemented; intended for single-user local research workbench. |
-| Containerization (Docker) & CI Pipeline | **PLANNED** | None | No `Dockerfile` or `.github/workflows` present. |
-| Async / Concurrent API Execution | **PLANNED** | `experiments/runner.py` | Sequential execution only by design to avoid unbounded API concurrency. |
+| Controlled / Oracle-Context Mode (Mode A) | **VERIFIED** | `src/positionscope/experiments/runner.py`, `context/positioner.py` | Holds gold evidence and base-8 hard negatives bit-for-bit identical across `10 -> 40` neutral/hard sweeps (`0.09%` `cl100k` parity, identical SHA-256 prompt manifests). |
+| Token-Aware Placement & Actual Position Measurement | **VERIFIED** | `src/positionscope/context/positioner.py` | $O(N)$ prefix-sum slot search (`tiktoken_cl100k_base` with regex fallback); stores `requested_position` and `actual_position`. |
+| Prompt Templates (6 versioned templates) | **VERIFIED** | `src/positionscope/experiments/prompts.py` | `default` (`Q -> Context`), `json_q_after` (`Context -> Q`), `json_q_after_schema_before` (unconfounded query-only move), `json_q_sandwich`, `forced_answer`, `forced_answer_q_after`. |
+| Context Strategies (5 total) | **VERIFIED** | `src/positionscope/context/strategies.py` | `baseline_order`, `oracle_relevance_first` / `relevance_first`, `balanced_edge`, `random_order`, `hierarchical`. |
+| End-to-End RAG Mode (Mode B) | **VERIFIED** | `src/positionscope/retrieval/`, `scripts/analyze_optimal_k.py` | Evaluated across `k ∈ {2, 3, 5, 10, 20, 40}` (`n = 200`, `3,600` calls) with fixed-cohort `BothGold@k=10` and cross-model slope tests (`scripts/audit_v25_reviewer_fixes.py`). |
+| BM25, TF-IDF, Neural FAISS Dense, Hybrid RRF & Disk Cache | **VERIFIED** | `src/positionscope/retrieval/` (`bm25.py`, `dense.py`, `hybrid.py`, `reranker.py`, `cache.py`) | All 4 retrievers benchmarked on `10,000` HotpotQA passages (`n = 200` queries); persistent index caching under `storage/indexes/` verified (`1.7x` warm speedup). |
+| Document Ingestion (PDF, DOCX, TXT) | **VERIFIED** | `src/positionscope/ingestion/extractors.py`, `tests/test_ingestion_formats.py` | Automated tests exercise PDF, DOCX, and TXT extraction paths. |
+| Answer, Evidence, Position-Bias & Statistical Metrics | **VERIFIED** | `src/positionscope/evaluation/` | Primary + HotpotQA-standard article-stripping EM/F1, Recall@K, Evidence P/R, ceiling normalization, case-clustered bootstrap (`B = 10,000`), sign-flip & omnibus permutation (`R = 10,000`), Holm–Bonferroni, paired TOST (`±0.05`), Liang–Zeger GEE. |
+| LLM Provider Abstraction (`Mock`, `Ollama`, `OpenAI-Compatible`) | **VERIFIED** | `src/positionscope/providers/`, `tests/test_providers_http.py` | `OllamaProvider` (with `/api/ps` GPU telemetry) verified across `28,950` local rows (`0.0%` provider errors); `OpenAICompatibleProvider` verified live; mocked HTTP unit tests in CI. |
+| Concurrent Worker Execution & Crash Resume | **VERIFIED** | `src/positionscope/experiments/runner.py`, `tests/test_runner_concurrency_resume.py` | Supports `--workers` concurrent execution with SQLite WAL persistence (`160/160` 8-thread stress test intact) and automatic resume. |
+| Streamlit 7-Page Workbench + CSV/JSON/PDF Exports | **VERIFIED** | `app.py`, `pages/1_Overview.py`..`7_Settings.py`, `reporting/` | Interactive dashboard and CSV/JSON/`fpdf2` PDF exporters verified on Windows Python `3.13.5`. |
+| Docker, CI Pipeline & Citation Metadata | **VERIFIED** | `Dockerfile`, `.github/workflows/ci.yml`, `CITATION.cff`, `LICENSE` | GitHub Actions runs `ruff`, `mypy`, `pytest --cov-branch --cov-fail-under=80`, and `pip-audit`. |
+| Multi-User Authentication / RBAC | **OUT OF SCOPE** | None | Single-user local research workbench by design. |
 
 ---
 
 ## 3. Mocked Components
 
-- **`MockLLMProvider` (`src/positionscope/providers/mock.py`):** Deterministic offline provider used for CI/unit tests and workflow verification. Reads only model-facing messages (never gold labels) and optionally simulates a U-shaped mid-context miss curve (`simulate_position_bias=True`). Explicitly flagged in UI warning banners, JSON exports (`"is_mock_output": true`), and PDF report headers.
+- **`MockLLMProvider` (`src/positionscope/providers/mock.py`):** Deterministic offline provider used exclusively for CI/unit tests and offline pipeline verification. Reads only model-facing messages (never gold labels) and is explicitly flagged in UI banners, JSON exports (`"is_mock_output": true`), and PDF report headers. All empirical results in `README.md` and `docs/BENCHMARK_RESULTS.md` come strictly from live Ollama runs.
 
 ---
 
-## 4. Technical Limitations & Architectural Weaknesses
+## 4. Known Technical Limitations
 
-1. **Sequential Execution Bottleneck:** `ExperimentRunner.run()` executes model calls sequentially. On slow hosted endpoints (e.g., 25–35s median latency on `mistralai/mistral-large-4-1t-a52b`), a 100-call sweep takes ~45–60 minutes.
-2. **No Persistent Vector Index Caching:** `BM25Retriever`, `DenseRetriever`, and `HybridRetriever` rebuild in-memory indexes per run. While sub-millisecond on 50 chunks, this will not scale to 100k+ chunks without on-disk index persistence (`storage/indexes/` is currently unused).
-3. **HTTP Adapter Test Coverage Gap:** `providers/ollama.py` and `providers/openai_compatible.py` lack mocked `requests` unit tests (`providers` package statement coverage is `28.1%`).
-4. **PDF/DOCX Extractor Test Coverage Gap:** Automated integration tests cover TXT ingestion; binary PDF and DOCX extraction paths are implemented but not exercised in `tests/`.
-5. **Fallback Tokenization Approximation:** Without optional `tiktoken`, token counts use `regex_word_punct_fallback`, which approximates BPE subword counts and may diverge slightly from model-specific tokenizers.
-6. **Single-User Local SQLite:** SQLite without authentication or tenant isolation is unsuitable for multi-user public deployment without adding auth, CSRF/session hardening, and a client-server database.
-7. **Unused Dependency Listed in `requirements.txt`:** `rank-bm25` and `httpx` are listed in `requirements.txt`, while the implementation uses a custom pure-Python Okapi BM25 (`retrieval/bm25.py`) and `requests` (`providers/ollama.py`, `providers/openai_compatible.py`).
+1. **CLI Test Coverage:** `src/positionscope/cli.py` is currently at `39%` branch coverage (exercised mainly via `scripts/` and interactive CLI); core library packages average `> 85%`.
+2. **Fallback Tokenization Approximation:** Without optional `tiktoken`, token counts fall back to `regex_word_punct_fallback`, which approximates BPE subword counts; all reported empirical studies used `tiktoken_cl100k_base`.
+3. **Single-User Local SQLite:** SQLite WAL is suited for reproducible local research runs, not multi-tenant web deployment without adding authentication and a client-server database.
+4. **Hardware Telemetry Granularity:** Ollama `/api/ps` confirms `100%_gpu` residency of the reported loaded instance footprint at `context_length = 16384`, but per-layer KV-cache page allocation is not profiled via CUDA internal counters.
+5. **Unexecuted Templates & Human Audit:** `json_q_after_schema_before` and `json_q_sandwich` are implemented and unit-tested but not yet executed on GPU; `data/empirical_results/human_audit_150_blind.csv` awaits two-annotator labeling and Cohen's $\kappa$ scoring.

@@ -244,11 +244,11 @@ String-matching normalized wrong non-abstained predictions against full `rendere
 
 Sweeping `k ∈ {2, 3, 5, 10, 20, 40}` (`1,200` calls/model, `0.0%` errors, `relevance_first`, `json_q_after`, fixed `num_ctx = 16384`) decomposes end-to-end RAG utility into BM25 `P(BothGold)` (`24.5% → 35.5% → 51.5% → 74.0% → 82.5% → 88.5%`) and conditional reader accuracy `P(Correct | BothGold)`:
 
-| Model (Run ID) | `k = 2` EM / F1 (`P(C\|G)`) | `k = 5` EM / F1 (`P(C\|G)`) | `k = 10` EM / F1 (`P(C\|G)`) | `k = 20` EM / F1 (`P(C\|G)`) | `k = 40` EM / F1 (`P(C\|G)`) | Optimal $k^*$ Regime |
+| Model (Run ID) | `k = 2` EM / F1 (`P(C\|G)`) | `k = 5` EM / F1 (`P(C\|G)`) | `k = 10` EM / F1 (`P(C\|G)`) | `k = 20` EM / F1 (`P(C\|G)`) | `k = 40` EM / F1 (`P(C\|G)`) | Observed Mode B Pattern (see Sec. 6.3 for fixed-cohort & slope tests) |
 | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
-| **`qwen3.5:4b`** (`run_4a3a4a0ce984`) | `0.345 / 0.441` (`0.653`) | `0.460 / 0.568` (`0.680`) | `0.505 / 0.625` (`0.622`) | `0.520 / 0.649` (`0.618`) | **`0.535 / 0.675`** (`0.593`) | **Monotonic (`k* = 40`)** |
-| **`llama3.2:3b`** (`run_7e9dac338441`) | `0.350 / 0.455` (`0.612`) | `0.410 / 0.527` (`0.592`) | **`0.435 / 0.564`** (`0.527`) | `0.430 / 0.563` (`0.515`) | `0.450 / 0.575` (`0.492`) | **Plateau at `k = 10`** (`98%` F1 at 4× fewer tokens) |
-| **`gemma3:4b`** (`run_d7675291afc2`) | `0.310 / 0.444` (`0.571`) | `0.380 / 0.498` (`0.553`) | **`0.405 / 0.524`** (`0.507`) | `0.365 / 0.498` (`0.436`) | `0.350 / 0.487` (`0.390`) | **Inverted-U peak (`k* = 10`; `-11.7 pp` reader drop `10→40`)** |
+| **`qwen3.5:4b`** (`run_4a3a4a0ce984`) | `0.345 / 0.441` (`0.653`) | `0.460 / 0.568` (`0.680`) | `0.505 / 0.625` (`0.622`) | `0.520 / 0.649` (`0.618`) | **`0.535 / 0.675`** (`0.593`) | Monotonic increase to `k = 40` |
+| **`llama3.2:3b`** (`run_7e9dac338441`) | `0.350 / 0.455` (`0.612`) | `0.410 / 0.527` (`0.592`) | **`0.435 / 0.564`** (`0.527`) | `0.430 / 0.563` (`0.515`) | `0.450 / 0.575` (`0.492`) | Flat from `k = 10` to `40` (`98%` F1 at 4× fewer tokens) |
+| **`gemma3:4b`** (`run_d7675291afc2`) | `0.310 / 0.444` (`0.571`) | `0.380 / 0.498` (`0.553`) | **`0.405 / 0.524`** (`0.507`) | `0.365 / 0.498` (`0.436`) | `0.350 / 0.487` (`0.390`) | Peak at `k = 10` (`p = 0.1245` vs. `k = 40`; fixed-cohort `BothGold@k=10` drop `-9.5 pp` EM, `p = 0.0137`) |
 
 *On `gemma3:4b`, paired `k = 10 minus k = 40` F1 is `+0.038 [-0.010, +0.085]` (`p = 0.1245`), while `k = 10` reduces latency by `40%` (`3.49s` vs. `5.82s`) and prompt tokens by `4×` (`1,779` vs. `7,014` median).*
 
@@ -314,9 +314,9 @@ Holding total context length fixed at `40` chunks (`6,339.5`–`6,343.0` median 
 | ----- | ----- | 
 | **`qwen3.5:4b` Digest / Quant / Size** | `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04` · `4.2B Q4_K_M gguf` | 
 | **`llama3.2:3b` Digest / Quant / Size** | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` · `3.2B Q4_K_M gguf` | 
-| **Frozen `docs/ANALYSIS_PLAN.md` SHA-256** | `da34965f5942bf5b840edb449dfccdb3cd0db2054dd1b7aab58c9b178d41c5a7` | 
+| **Documented `docs/ANALYSIS_PLAN.md` SHA-256** | `245c8ba5bd184e62d8cd497d22b0d7bb78ad3a072adde1a44069c3e9d81de1fc` | 
 | **Primary `n = 200` Run IDs (Qwen / Llama)** | Ceilings: `run_c0a849e2dd9f` / `run_30e0a6630737` · `10/40` Hard: `run_884a10f840ef` / `run_2b5a87f5c8cb` · `40` Neutral: `run_1e3678900320` / `run_a5c6806f7833` | 
-| **Direct `/api/ps` Allocation Logs (`11,000` calls)** | Qwen (`6` runs, `4,000` calls: `run_884a10f840ef`, `run_1e3678900320`, `run_6de3b14d3ed6`, `run_66fe204d0577`, `run_ba36c99ebc94`, `run_a99fcb276eeb`): `size_bytes = size_vram_bytes = 3,555,731,700`, `vram_fraction = 1.0`, `ctx = 16384`; Llama (`6` runs, `4,000` calls: `run_2b5a87f5c8cb`, `run_a5c6806f7833`, `run_cf9ed2d856d8`, `run_ab0cac1e8940`, `run_f4fb94122dae`, `run_f366e15b675f`): `size_bytes = size_vram_bytes = 3,982,869,134`, `vram_fraction = 1.0`, `ctx = 16384`; Llama (`run_2b5a87f5c8cb`, `run_a5c6806f7833`, `run_cf9ed2d856d8`, `run_ab0cac1e8940`): `size_bytes = size_vram_bytes = 3,982,869,134`, `vram_fraction = 1.0`, `ctx = 16384`; Gemma (`2` runs, `3,000` calls: `run_f62beaaf7797`, `run_41ad214a48a8`, digest `68ceab7e468a`): `size_bytes = size_vram_bytes = 2,895,065,906`, `vram_fraction = 1.0`, `ctx = 16384` | 
+| **Direct `/api/ps` Allocation Logs (`11,000` calls)** | Qwen (`6` runs, `4,000` calls: `run_884a10f840ef`, `run_1e3678900320`, `run_6de3b14d3ed6`, `run_66fe204d0577`, `run_ba36c99ebc94`, `run_a99fcb276eeb`): `size_bytes = size_vram_bytes = 3,555,731,700`, `vram_fraction = 1.0`, `ctx = 16384`; Llama (`6` runs, `4,000` calls: `run_2b5a87f5c8cb`, `run_a5c6806f7833`, `run_cf9ed2d856d8`, `run_ab0cac1e8940`, `run_f4fb94122dae`, `run_f366e15b675f`): `size_bytes = size_vram_bytes = 3,982,869,134`, `vram_fraction = 1.0`, `ctx = 16384`; Gemma (`2` runs, `3,000` calls: `run_f62beaaf7797`, `run_41ad214a48a8`, digest `68ceab7e468a`): `size_bytes = size_vram_bytes = 2,895,065,906`, `vram_fraction = 1.0`, `ctx = 16384` | 
 | **Repeat-Run Determinism (`400` calls × 2)** | `llama3.2:3b` (`run_dd7189bdcf92` vs. `run_ef33c4572e00`): `EMs = [0.3300, 0.3300]`, **`stdev = 0.000000`** | 
 | **Token-aware placement (`500` × 20 chunks)** | Avg `0.4605 ms` · P50 `0.4549 ms` · P95 `0.4734 ms` | 
 | **SQLite WAL read (`70` rows, `50` reads)** | `14.77 ms` → **`5.12 ms` P50** (`~2.9×` faster); 8-thread WAL write stress `160/160` intact, `0` lock errors | 
