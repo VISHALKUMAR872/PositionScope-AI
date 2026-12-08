@@ -8,11 +8,11 @@ PositionScope AI is a reproducible research framework and empirical study invest
 
 ## Abstract
 
-Long-context degradation in multi-document RAG conflates prompt layout, sequence-length dilution, and semantic interference from topically similar distractors. Using PositionScope AI, we evaluate three local quantized language model families—`qwen3.5:4b` (4.2B), `llama3.2:3b` (3.2B), and `gemma3:4b` (4B; all `Q4_K_M`, fixed `num_ctx = 16384`)—plus a within-family scale control (`llama3.2:1b`, `Q4_K_M`) on $n = 200$ held-out multi-hop HotpotQA cases ($10{,}200$ primary `Q -> Context` calls, $3{,}000$ post hoc prompt-layout and forced-answer calls, $2{,}500$ `llama3.2:1b` scale-contrast calls, $3{,}600$ Mode B end-to-end BM25 RAG calls, and $n = 50$ pilot factorial and dose-response studies; $0.0\%$ provider errors across all local Ollama runs).
+Long-context degradation in multi-document RAG conflates prompt layout, sequence-length dilution, and semantic interference from topically similar distractors. Using PositionScope AI, we evaluate three local quantized language model families—`qwen3.5:4b` (4.2B), `llama3.2:3b` (3.2B), and `gemma3:4b` (4B; all `Q4_K_M`, fixed `num_ctx = 16384`)—plus a within-family scale control (`llama3.2:1b`, `Q4_K_M`) on $n = 200$ held-out multi-hop HotpotQA cases (10,200 primary `Q -> Context` calls, 3,000 post hoc prompt-layout and forced-answer calls, 2,500 `llama3.2:1b` scale-contrast calls, 3,600 Mode B end-to-end BM25 RAG calls, and $n = 50$ pilot factorial and dose-response studies; 0.0% provider errors across all local Ollama runs).
 
-Our central finding is that **prompt layout is the dominant driver of apparent long-context collapse on `llama3.2:3b` and `gemma3:4b`**. Under the default question-first template (`Q -> Context`, QA prompt hash `3cf0327b1574dd39`), expanding context from 10 to 40 chunks ($\approx 1.8\text{k} \to 6.8\text{k}$ tokens) via token-matched neutral filler ($0.09\%$ `cl100k_base` parity, identical SHA-256 prompt manifests) collapses `llama3.2:3b` ($-0.141$ F1) and `gemma3:4b` ($-0.221$ F1; both $p_{\text{holm},8} = 0.0008$), driving `gemma3:4b` down to its closed-book baseline (`0.133` vs. `0.140` EM), whereas `qwen3.5:4b` is unaffected by neutral expansion ($-0.005$ F1, $p_{\text{holm},8} = 1.0$) and degrades selectively under topical hard negatives ($-0.061$ F1, $p_{\text{holm},8} = 0.0012$). A three-way outcome audit and forced-answer rescoring ($n = 100$) rule out abstention miscalibration as the cause of Gemma's `Q -> Context` collapse ($75.0\%$ of forced abstentions convert to wrong; EM remains $0.136$).
+Our central finding is that **prompt layout is the dominant driver of apparent long-context collapse on `llama3.2:3b` and `gemma3:4b`**. Under the default question-first template (`Q -> Context`, QA prompt hash `3cf0327b1574dd39`), expanding context from 10 to 40 chunks (~1.8k → 6.8k tokens) via token-matched neutral filler (0.09% `cl100k_base` parity, identical SHA-256 prompt manifests) collapses `llama3.2:3b` ($-0.141$ F1) and `gemma3:4b` ($-0.221$ F1; both $p_{\text{holm},8} = 0.0008$), driving `gemma3:4b` down to its closed-book baseline (`0.133` vs. `0.140` EM), whereas `qwen3.5:4b` is unaffected by neutral expansion ($-0.005$ F1, $p_{\text{holm},8} = 1.0$) and degrades selectively under topical hard negatives ($-0.061$ F1, $p_{\text{holm},8} = 0.0012$). A three-way outcome audit and forced-answer rescoring ($n = 100$) rule out abstention miscalibration as the cause of Gemma's `Q -> Context` collapse (75.0% of forced abstentions convert to wrong; EM remains $0.136$).
 
-However, moving the question and JSON-schema instructions after the context (`json_q_after`, `Context -> Q`, paired $n = 100$) produces massive gains on `llama3.2:3b` ($+0.294$ to $+0.377$ F1) and `gemma3:4b` ($+0.303$ to $+0.396$ F1; all $p_{\text{holm},14} = 0.0014$) while leaving `qwen3.5:4b` statistically unchanged ($+0.052$ F1, $p_{\text{holm},14} = 0.1190$). In `Context -> Q`, `gemma3:4b` 40-chunk EM (`0.356`--`0.426`) remains well above its closed-book floor (`0.140`), topical-competition penalties emerge across all three 3B--4.2B families ($-0.092$ F1 on Llama, $-0.076$ F1 on Gemma, $p_{\text{holm},14} \le 0.0025$), and the `Q -> Context` opposite-sign dissociation largely disappears. Architectural differences persist in position curves: under `Context -> Q`, Llama flattens across 6.5k tokens (range `0.030`--`0.040`) while Gemma retains a U-curve (Edge--Mid gap `+0.130`--`+0.155`). Deterministic span matching against stored rendered contexts confirms `NeutralCopy = 0.000` across all runs and shows `Context -> Q` cuts literal hard-negative copying (`32.7% -> 18.8%` on Llama, `38.1% -> 25.2%` on Gemma). Finally, in Mode B end-to-end BM25 RAG sweeps ($k \in \{2, 3, 5, 10, 20, 40\}$, $n = 200$, `Context -> Q`), holding the exact $n = 148$ `BothGold@k=10` cohort fixed isolates a significant reader drop from $k = 10 \to 40$ on `gemma3:4b` ($-0.095$ EM, $p = 0.0137$; $-0.080$ F1, $p = 0.0060$), and cross-model $(k = 40 - k = 10)$ end-to-end F1 slopes diverge significantly between `gemma3:4b` and `qwen3.5:4b` ($-0.088$ F1, $p_{\text{holm},6} = 0.0204$), though Gemma's within-model end-to-end `k = 10 vs. k = 40` drop alone (`+0.038` F1, $p = 0.1245$) is not statistically significant.
+However, moving the question and JSON-schema instructions after the context (`json_q_after`, `Context -> Q`, paired $n = 100$) produces massive gains on `llama3.2:3b` ($+0.294$ to $+0.377$ F1) and `gemma3:4b` ($+0.303$ to $+0.396$ F1; all $p_{\text{holm},14} = 0.0014$) while leaving `qwen3.5:4b` statistically unchanged ($+0.052$ F1, $p_{\text{holm},14} = 0.1190$). In `Context -> Q`, `gemma3:4b` 40-chunk EM (`0.356`--`0.426`) remains well above its closed-book floor (`0.140`), topical-competition penalties emerge across all three 3B--4.2B families ($-0.092$ F1 on Llama, $-0.076$ F1 on Gemma, $p_{\text{holm},14} \le 0.0025$), and the `Q -> Context` opposite-sign dissociation largely disappears. Architectural differences persist in position curves: under `Context -> Q`, Llama flattens across 6.5k tokens (range `0.030`--`0.040`) while Gemma retains a U-curve (Edge--Mid gap `+0.130`--`+0.155`). Deterministic span matching against stored rendered contexts confirms `NeutralCopy = 0.000` across all runs and shows `Context -> Q` cuts literal hard-negative copying (`32.7% -> 18.8%` on Llama, `38.1% -> 25.2%` on Gemma). Finally, in Mode B end-to-end BM25 RAG sweeps (`k ∈ {2, 3, 5, 10, 20, 40}`, $n = 200$, `Context -> Q`), holding the exact $n = 148$ `BothGold@k=10` cohort fixed isolates a significant reader drop from $k = 10 \to 40$ on `gemma3:4b` ($-0.095$ EM, $p = 0.0137$; $-0.080$ F1, $p = 0.0060$), and cross-model $(k = 40 - k = 10)$ end-to-end F1 slopes diverge significantly between `gemma3:4b` and `qwen3.5:4b` ($-0.088$ F1, $p_{\text{holm},6} = 0.0204$), though Gemma's within-model end-to-end `k = 10 vs. k = 40` drop alone (`+0.038` F1, $p = 0.1245$) is not statistically significant.
 
 ---
 
@@ -33,7 +33,7 @@ Diagnosing which mechanism dominates for a given model family determines whether
 
 To preserve strict separation between documented plans and exploratory follow-ups:
 
-- **Documented primary protocol (`docs/ANALYSIS_PLAN.md`):** Documented after the initial 3-cell `n = 50` pilot and prior to the `n = 200` three-family `Q -> Context` expansion. Covers the `n = 200` Mode A token-matched neutral vs. hard-negative ablation (`identity_match_rate = 1.000`, $0.09\%$ median `cl100k_base` parity, fixed `num_ctx = 16384`, identical SHA-256 prompt manifests), within-layout ceiling normalization, case-clustered bootstrap/permutation/omnibus/GEE inference, and the `n = 50` 2×2 filler-type factorial. *(Planned `n = 200` `40_low_relevance_matched8` and scaled TOST were not executed.)*
+- **Documented primary protocol (`docs/ANALYSIS_PLAN.md`):** Documented after the initial 3-cell `n = 50` pilot and prior to the `n = 200` three-family `Q -> Context` expansion. Covers the `n = 200` Mode A token-matched neutral vs. hard-negative ablation (`identity_match_rate = 1.000`, 0.09% median `cl100k_base` parity, fixed `num_ctx = 16384`, identical SHA-256 prompt manifests), within-layout ceiling normalization, case-clustered bootstrap/permutation/omnibus/GEE inference, and the `n = 50` 2×2 filler-type factorial. *(Planned `n = 200` `40_low_relevance_matched8` and scaled TOST were not executed.)*
 - **Post hoc mechanistic & RAG studies:** Conducted after inspecting the `Q -> Context` collapse to identify its cause and practical impact—specifically the three-way outcome audit, forced-answer rescoring, `Context -> Q` query-placement study (`json_q_after`), `llama3.2:1b` scale contrast, rendered-context distractor-copy span matching, Mode B end-to-end BM25 optimal-$k$ sweep, and v25 code/metric sensitivity audits (`scripts/audit_v25_reviewer_fixes.py`).
 
 ---
@@ -42,7 +42,7 @@ To preserve strict separation between documented plans and exploratory follow-up
 
 ### 3.1 Controlled Oracle Placement (Mode A)
 
-For each multi-hop QA case $i \in \{1, \dots, n\}$, gold evidence chunks $E_i$ ($|E_i| = 2$) are placed into a sequence of $L \in \{10, 40\}$ chunks at five target normalized position bins $p \in \{0\%, 25\%, 50\%, 75\%, 100\%\}$ using token-aware placement (`src/positionscope/context/positioner.py`, `tiktoken_cl100k_base`). Two length-invariant reference conditions are evaluated on the same $n$ cases under `Q -> Context`:
+For each multi-hop QA case `i ∈ {1, ..., n}`, gold evidence chunks `E_i` (`|E_i| = 2`) are placed into a sequence of `L ∈ {10, 40}` chunks at five target normalized position bins `p ∈ {0%, 25%, 50%, 75%, 100%}` using token-aware placement (`src/positionscope/context/positioner.py`, `tiktoken_cl100k_base`). Two length-invariant reference conditions are evaluated on the same $n$ cases under `Q -> Context`:
 
 - `closed_book`: 0 context chunks (parametric memory floor, using the dedicated closed-book prompt template in `src/positionscope/experiments/prompts.py`).
 - `gold_only`: 2 gold evidence chunks, 0 distractors (short-context oracle ceiling).
@@ -61,15 +61,17 @@ Primary answer scoring (`src/positionscope/evaluation/answer_metrics.py`) normal
 
 Ceiling-normalized headroom (`src/positionscope/evaluation/position_metrics.py`) is defined **strictly within the same prompt layout (`Q -> Context`)** as the ratio of case-level paired means:
 
-$$\hat{N}_{m, c} = \frac{\bar{Y}_{m, c} - \bar{Y}_{m, \text{CB}}}{\bar{Y}_{m, \text{GO}} - \bar{Y}_{m, \text{CB}}}$$
+$$
+\hat{N}_{m, c} = \frac{\bar{Y}_{m, c} - \bar{Y}_{m, \text{CB}}}{\bar{Y}_{m, \text{GO}} - \bar{Y}_{m, \text{CB}}}
+$$
 
 where $\bar{Y}_{m, \text{CB}}$ and $\bar{Y}_{m, \text{GO}}$ are the `closed_book` and `gold_only` means over the identical $n$ cases. Ceiling normalization is **never** applied across different prompt layouts (e.g., `llama3.2:3b`'s `40-neutral` EM under `Context -> Q` is `0.506`, exceeding its `Q -> Context` `gold_only` ceiling of `0.475`).
 
 All confidence intervals and hypothesis tests cluster at the unique `case_id` level (averaging position bins within-case before pairing) using:
 
-- Case-clustered percentile bootstrap ($B = 10{,}000$, `seed = 42`).
-- Two-sided paired sign-flip permutation tests ($R = 10{,}000$, `seed = 42`).
-- Nonparametric 3-model omnibus permutation tests (within-case model-label shuffles, $R = 10{,}000$).
+- Case-clustered percentile bootstrap (`B = 10,000`, `seed = 42`).
+- Two-sided paired sign-flip permutation tests (`R = 10,000`, `seed = 42`).
+- Nonparametric 3-model omnibus permutation tests (within-case model-label shuffles, `R = 10,000`).
 - Liang--Zeger case-clustered Generalized Estimating Equations (`scripts/analyze_unified_gee.py`) with exchangeable working correlation.
 - Holm--Bonferroni family-wise error rate (FWER) adjustment.
 - Paired Two One-Sided Tests (TOST, $\delta = 0.05$, $\alpha = 0.05$, 90% percentile bootstrap CI) for equivalence claims.
@@ -93,7 +95,7 @@ Behavioral mechanisms are audited via:
 
 ### 3.4 End-to-End RAG Optimal-$k$ Sweep (Mode B)
 
-In `end_to_end_rag` mode (`--evaluation-mode end_to_end_rag --retrieval-method bm25 --strategies relevance_first`), passages are retrieved from the 10,000-passage Wikipedia corpus at $k \in \{2, 3, 5, 10, 20, 40\}$ and passed in relevance order under `json_q_after`. `scripts/analyze_optimal_k.py` reports end-to-end accuracy and $P(\text{Both Gold Retrieved})$ (`retrieval_recall_at_k >= 0.999`), while `scripts/audit_v25_reviewer_fixes.py` isolates reader degradation free of retrieval case-mix confounding by evaluating paired $k = 10 \to 20 \to 40$ performance on the fixed $n = 148$ cohort where both gold passages are already retrieved at $k = 10$.
+In `end_to_end_rag` mode (`--evaluation-mode end_to_end_rag --retrieval-method bm25 --strategies relevance_first`), passages are retrieved from the 10,000-passage Wikipedia corpus at `k ∈ {2, 3, 5, 10, 20, 40}` and passed in relevance order under `json_q_after`. `scripts/analyze_optimal_k.py` reports end-to-end accuracy and $P(\text{Both Gold Retrieved})$ (`retrieval_recall_at_k >= 0.999`), while `scripts/audit_v25_reviewer_fixes.py` isolates reader degradation free of retrieval case-mix confounding by evaluating paired $k = 10 \to 20 \to 40$ performance on the fixed $n = 148$ cohort where both gold passages are already retrieved at $k = 10$.
 
 ---
 
@@ -172,7 +174,7 @@ Moving the question and JSON-schema block from before the 40-chunk context (`def
 
 *(Top 7 rows: 14-test Holm--Bonferroni family `p_holm_14`; bottom 4 rows: 10-test Holm--Bonferroni family `p_holm_10`. Note: `llama3.2:1b` `C->Q` topical `hard - neut` is `-0.016` EM / `-0.014` F1, `p_holm_10 = 1.0`.)*
 
-### 6.2 Documented `n = 200` Question-First Study (`Q -> Context`, $10{,}200$ Calls)
+### 6.2 Documented `n = 200` Question-First Study (`Q -> Context`, 10,200 Calls)
 
 Under the default question-first layout (`Q -> Context`), `llama3.2:3b` and `gemma3:4b` suffer severe length-driven degradation from 10 to 40 chunks even under token-matched neutral filler, whereas `qwen3.5:4b` resists neutral expansion and degrades only under topical hard negatives. Ceiling-normalized headroom below applies strictly within `Q -> Context`:
 
@@ -194,11 +196,11 @@ Under the default question-first layout (`Q -> Context`), `llama3.2:3b` and `gem
 | `gemma3:4b` (`41ad214a`) | `40-neutral` (1,000) | `6,813.0` | `0.133 [0.102, 0.166]` | `0.190 [0.155, 0.226]` | `-0.018 [-0.193, +0.113]` | `-0.091 [-0.238, +0.028]` | — |
 | `gemma3:4b` (`f62beaaf`) | `40-hard` (1,000) | `7,004.0` | `0.136 [0.106, 0.169]` | `0.206 [0.172, 0.241]` | `-0.010 [-0.168, +0.111]` | `-0.057 [-0.198, +0.060]` | `+0.250` (`0.0001`) |
 
-Nonparametric three-model omnibus permutation tests ($R = 10{,}000$) on `Q -> Context` yield: **Neutral Expansion** EM/F1 $p_{\text{omnibus}} = 0.0001$; **Topical Competition** EM $p_{\text{omnibus}} = 0.0064$, F1 $p_{\text{omnibus}} = 0.0009$. Pairwise interactions (`p_holm_12`) and unified Liang--Zeger GEE (`data/empirical_results/v21_unified_gee.json`, $9{,}000$ observations, $200$ clusters, $\hat{\rho} = 0.374$ EM / $0.330$ F1, reference = `qwen3.5:4b`) confirm that under `Q -> Context`, `gemma3:4b` (`-0.216` F1 neutral interaction, $p < 10^{-6}$; `+0.0257` F1 per 10 hard negatives, $p = 0.0004$) and `llama3.2:3b` (`-0.136` F1 neutral interaction, $p < 10^{-6}$; `+0.0149` F1 per 10 hard negatives, $p = 0.0316$) diverge from `qwen3.5:4b`. Restricting to strictly position-matched pairs ($|\Delta\text{Pos}| \le 0.03$, $n = 182$ cases, mean $|\Delta\text{Pos}| = 1.42\%$) yields `Q -> Context` neutral-expansion DiD of $-0.151$ F1 (`Llama - Qwen`) and $-0.288$ F1 (`Gemma - Qwen`, both $p = 0.0001$).
+Nonparametric three-model omnibus permutation tests (`R = 10,000`) on `Q -> Context` yield: **Neutral Expansion** EM/F1 $p_{\text{omnibus}} = 0.0001$; **Topical Competition** EM $p_{\text{omnibus}} = 0.0064$, F1 $p_{\text{omnibus}} = 0.0009$. Pairwise interactions (`p_holm_12`) and unified Liang--Zeger GEE (`data/empirical_results/v21_unified_gee.json`, 9,000 observations, $200$ clusters, $\hat{\rho} = 0.374$ EM / $0.330$ F1, reference = `qwen3.5:4b`) confirm that under `Q -> Context`, `gemma3:4b` (`-0.216` F1 neutral interaction, $p < 10^{-6}$; `+0.0257` F1 per 10 hard negatives, $p = 0.0004$) and `llama3.2:3b` (`-0.136` F1 neutral interaction, $p < 10^{-6}$; `+0.0149` F1 per 10 hard negatives, $p = 0.0316$) diverge from `qwen3.5:4b`. Restricting to strictly position-matched pairs (`|ΔPos| ≤ 0.03`, $n = 182$ cases, mean `|ΔPos| = 1.42%`) yields `Q -> Context` neutral-expansion DiD of $-0.151$ F1 (`Llama - Qwen`) and $-0.288$ F1 (`Gemma - Qwen`, both $p = 0.0001$).
 
 ### 6.3 Three-Way Outcome Audit, Forced-Answer Rescoring, and Distractor-Copy Mechanism (Post Hoc)
 
-Across all $9{,}000$ core `Q -> Context` calls (`data/empirical_results/v21_three_way_audit.json`), parse error rate is `0.000`. At `40-hard`, `gemma3:4b` abstains on only `3.1%` of calls and answers wrongly on `83.3%`, with conditional accuracy $P(\text{Correct} \mid \text{Answered})$ dropping from `0.328` (`0%`) to `0.083` (`50%`) and `0.077` (`100%`). Under `40-neutral`, Gemma abstains on `18.1%` of calls (`25.5%` at `50%`), yet $P(\text{Correct} \mid \text{Answered})$ still drops from `0.343` to `0.094` (`50%`) and `0.130` (`100%`). Forbidding abstention on `gemma3:4b` `40-neutral` (`run_0cf73257d662`, $n = 100$, $500$ calls) reduces abstention to `2.0%` while EM remains `0.136`: across `84` paired baseline abstentions, `75.0%` (`63/84`) convert to wrong, `13.1%` (`11/84`) recover to correct, and `11.9%` (`10/84`) persist as abstentions.
+Across all 9,000 core `Q -> Context` calls (`data/empirical_results/v21_three_way_audit.json`), parse error rate is `0.000`. At `40-hard`, `gemma3:4b` abstains on only `3.1%` of calls and answers wrongly on `83.3%`, with conditional accuracy $P(\text{Correct} \mid \text{Answered})$ dropping from `0.328` (`0%`) to `0.083` (`50%`) and `0.077` (`100%`). Under `40-neutral`, Gemma abstains on `18.1%` of calls (`25.5%` at `50%`), yet $P(\text{Correct} \mid \text{Answered})$ still drops from `0.343` to `0.094` (`50%`) and `0.130` (`100%`). Forbidding abstention on `gemma3:4b` `40-neutral` (`run_0cf73257d662`, $n = 100$, $500$ calls) reduces abstention to `2.0%` while EM remains `0.136`: across `84` paired baseline abstentions, `75.0%` (`63/84`) convert to wrong, `13.1%` (`11/84`) recover to correct, and `11.9%` (`10/84`) persist as abstentions.
 
 Deterministic rendered-context span matching (`data/empirical_results/v22_distractor_copy.json`) yields `NeutralCopy = 0.000` across every model and condition:
 
@@ -211,7 +213,7 @@ Deterministic rendered-context span matching (`data/empirical_results/v22_distra
 
 ### 6.4 Mode B End-to-End BM25 RAG Sweep, Fixed-Cohort Reader Drop, and Cross-Model Slope Tests (Post Hoc, $n = 200$)
 
-From `data/empirical_results/v22_optimal_k.json` and `data/empirical_results/v25_reviewer_audit.json`, BM25 $P(\text{Both Gold Retrieved})$ rises monotonically across $k \in \{2, 3, 5, 10, 20, 40\}$ (`0.245 -> 0.355 -> 0.515 -> 0.740 -> 0.825 -> 0.885`) under `Context -> Q`:
+From `data/empirical_results/v22_optimal_k.json` and `data/empirical_results/v25_reviewer_audit.json`, BM25 $P(\text{Both Gold Retrieved})$ rises monotonically across `k ∈ {2, 3, 5, 10, 20, 40}` (`0.245 -> 0.355 -> 0.515 -> 0.740 -> 0.825 -> 0.885`) under `Context -> Q`:
 
 | Model (Run ID) | End-to-End `k = 2` EM / F1 | End-to-End `k = 10` EM / F1 | End-to-End `k = 20` EM / F1 | End-to-End `k = 40` EM / F1 | Fixed Cohort `BothGold@k=10` ($n = 148$) `k=10 -> 40` $\Delta$ EM (`p`) | Fixed Cohort `BothGold@k=10` ($n = 148$) `k=10 -> 40` $\Delta$ F1 (`p`) |
 |---|---|---|---|---|---|---|
@@ -226,7 +228,7 @@ From `data/empirical_results/v22_optimal_k.json` and `data/empirical_results/v25
 ### 6.5 Pilot Mechanistic Studies ($n = 50$ Subset) and Paired 10k-Passage Retrieval ($n = 200$)
 
 - **2×2 Hard-Negative × Filler-Type Factorial ($n = 50$, `2,000` calls, `Q -> Context`):** No statistically significant synthetic-vs.-natural filler main effect was detected on Llama ($p = 1.000$ EM, $p = 0.874$ F1) or Qwen ($p = 0.323$ EM, $p = 0.089$ F1; all $p_{\text{holm},12} \ge 0.708$). Under paired TOST ($\delta = 0.05$, $\alpha = 0.05$, 90% CI) on `lowr_matched8 - neut8`, strict equivalence remains `inconclusive` at $n = 50$ (Qwen F1 90% CI `[-0.056, +0.014]`, $p_{\text{TOST}} = 0.086$; Llama F1 90% CI `[-0.014, +0.073]`, $p_{\text{TOST}} = 0.201$).
-- **5-Point Hard-Negative Dose-Response ($k \in \{0, 8, 18, 28, 38\}$, 40 chunks, $n = 50$, `0.055%` token spread):** `qwen3.5:4b` degrades linearly across $0 \to 38$ ($-0.072$ F1, $p_{\text{holm},5} = 0.0460$). `llama3.2:3b` drops $-0.113$ F1 on $0 \to 8$ ($p_{\text{holm},5} = 0.0060$) followed by a descriptive plateau on $8 \to 38$ (paired $8 \to 38$ F1 $-0.001$ `[-0.048, +0.047]`, $p = 0.9776$).
+- **5-Point Hard-Negative Dose-Response (`k ∈ {0, 8, 18, 28, 38}`, 40 chunks, $n = 50$, `0.055%` token spread):** `qwen3.5:4b` degrades linearly across $0 \to 38$ ($-0.072$ F1, $p_{\text{holm},5} = 0.0460$). `llama3.2:3b` drops $-0.113$ F1 on $0 \to 8$ ($p_{\text{holm},5} = 0.0060$) followed by a descriptive plateau on $8 \to 38$ (paired $8 \to 38$ F1 $-0.001$ `[-0.048, +0.047]`, $p = 0.9776$).
 - **Paired 10k-Passage Retrieval ($n = 200$):** Hybrid RRF (`k = 60`, Recall@10 `0.880`, P50 `43.1 ms`), BM25 (`0.870`, P50 `25.8 ms`), and sparse TF-IDF (`0.865`, P50 `7.43 ms`) all outperform neural dense retrieval (`all-MiniLM-L6-v2` + FAISS, `0.785`, $p_{\text{holm},6} \le 0.0024$) while not differing significantly from one another ($p_{\text{holm},6} \ge 0.639$).
 
 ### 6.6 Parser & Metric Sensitivity Audits (`data/empirical_results/v25_reviewer_audit.json`)
@@ -367,8 +369,8 @@ streamlit run app.py
 ## 11. Limitations and Known Issues
 
 1. **Incomplete `Context -> Q` design & schema co-movement:** `Context -> Q` (`json_q_after`) was run post hoc at $n = 100$ for `40-hard` and `40-neutral` only (not `10-hard`, `gold_only`, or `closed_book`), so neutral-expansion decomposition and ceiling normalization are not directly measured within `Context -> Q`. Moreover, `json_q_after` co-moves both the question and the JSON-schema instructions to the end of the prompt; `json_q_after_schema_before` is implemented to unconfound these two factors in future runs.
-2. **Model scale and quantization:** Evaluated models are quantized 1B--4.2B local models (`Q4_K_M`). Extending the within-family scale contrast beyond `llama3.2:1b` vs. `3b` to $\ge 7\text{B}$--$70\text{B}$ models and `Q4` vs. `Q8` quantization remains future work.
-3. **Single benchmark domain:** All real-LLM experiments use multi-hop Wikipedia QA (`hotpotqa_test`). Generalization to single-hop, domain-specific, or longer ($\ge 32\text{k}$) documents is not yet tested.
+2. **Model scale and quantization:** Evaluated models are quantized 1B--4.2B local models (`Q4_K_M`). Extending the within-family scale contrast beyond `llama3.2:1b` vs. `3b` to ≥ 7B–70B models and `Q4` vs. `Q8` quantization remains future work.
+3. **Single benchmark domain:** All real-LLM experiments use multi-hop Wikipedia QA (`hotpotqa_test`). Generalization to single-hop, domain-specific, or longer (≥ 32k) documents is not yet tested.
 4. **Pilot sample size for TOST equivalence:** The 2×2 filler-type factorial and 5-point dose-response studies were executed on $n = 50$ cases under `Q -> Context`; strict $\pm 0.05$ F1 TOST equivalence remains inconclusive at $n = 50$, and the planned $n = 200$ natural low-relevance expansion was not run.
 5. **Human audit pending annotation:** `data/empirical_results/human_audit_150_blind.csv` (150 stratified answers) has been exported via `scripts/human_audit.py`, but two-annotator labeling and Cohen's $\kappa$ scoring have not yet been completed.
 6. **Per-call data packaging:** Compressed per-call CSVs are archived under `data/empirical_results/raw_csvs/*.csv.gz` so every table and statistical test can be re-derived directly from this repository, while uncompressed `run_*` JSON/PDF dumps and `storage/positionscope.db` remain gitignored (full SQLite/prompt archival supported via `scripts/build_release_artifact.py`).
@@ -383,7 +385,7 @@ This repository is an active research project and has not yet undergone peer rev
 ```bibtex
 @software{positionscope_ai_2026,
   title   = {PositionScope AI: Prompt Layout, Context-Length Dilution, and Topical Distractor Competition Across Small LLM Families},
-  author  = {Kumar, Vishal},
+  author  = {Vishal Kumar},
   year    = {2026},
   version = {0.25.0},
   url     = {https://github.com/VISHALKUMAR872/PositionScope-AI}
