@@ -1,0 +1,423 @@
+{
+  "run_4a3a4a0ce984": {
+    "model": "qwen3.5:4b",
+    "experiment_name": "hotpotqa_test_qwen3.5_4b_modeB_bm25_json_q_after_rep1",
+    "optimal_k_em": 40,
+    "optimal_k_f1": 40,
+    "by_k": {
+      "2": {
+        "k": 2,
+        "n_cases": 200,
+        "mean_em": 0.345,
+        "mean_em_ci95": [
+          0.28,
+          0.41
+        ],
+        "mean_f1": 0.441377,
+        "mean_f1_ci95": [
+          0.376841,
+          0.505794
+        ],
+        "p_both_gold_retrieved": 0.245,
+        "p_any_gold_retrieved": 0.91,
+        "n_both_gold_retrieved": 49,
+        "em_given_both_gold": 0.653061,
+        "f1_given_both_gold": 0.802547,
+        "em_given_not_both_gold": 0.245033
+      },
+      "3": {
+        "k": 3,
+        "n_cases": 200,
+        "mean_em": 0.36,
+        "mean_em_ci95": [
+          0.295,
+          0.425
+        ],
+        "mean_f1": 0.469508,
+        "mean_f1_ci95": [
+          0.406499,
+          0.532896
+        ],
+        "p_both_gold_retrieved": 0.355,
+        "p_any_gold_retrieved": 0.96,
+        "n_both_gold_retrieved": 71,
+        "em_given_both_gold": 0.647887,
+        "f1_given_both_gold": 0.795179,
+        "em_given_not_both_gold": 0.20155
+      },
+      "5": {
+        "k": 5,
+        "n_cases": 200,
+        "mean_em": 0.46,
+        "mean_em_ci95": [
+          0.39,
+          0.53
+        ],
+        "mean_f1": 0.567732,
+        "mean_f1_ci95": [
+          0.504498,
+          0.630752
+        ],
+        "p_both_gold_retrieved": 0.515,
+        "p_any_gold_retrieved": 0.985,
+        "n_both_gold_retrieved": 103,
+        "em_given_both_gold": 0.679612,
+        "f1_given_both_gold": 0.811464,
+        "em_given_not_both_gold": 0.226804
+      },
+      "10": {
+        "k": 10,
+        "n_cases": 200,
+        "mean_em": 0.505,
+        "mean_em_ci95": [
+          0.435,
+          0.575
+        ],
+        "mean_f1": 0.625032,
+        "mean_f1_ci95": [
+          0.56314,
+          0.685933
+        ],
+        "p_both_gold_retrieved": 0.74,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 148,
+        "em_given_both_gold": 0.621622,
+        "f1_given_both_gold": 0.755803,
+        "em_given_not_both_gold": 0.173077
+      },
+      "20": {
+        "k": 20,
+        "n_cases": 200,
+        "mean_em": 0.52,
+        "mean_em_ci95": [
+          0.45,
+          0.59
+        ],
+        "mean_f1": 0.649459,
+        "mean_f1_ci95": [
+          0.589208,
+          0.70903
+        ],
+        "p_both_gold_retrieved": 0.825,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 165,
+        "em_given_both_gold": 0.618182,
+        "f1_given_both_gold": 0.754813,
+        "em_given_not_both_gold": 0.057143
+      },
+      "40": {
+        "k": 40,
+        "n_cases": 200,
+        "mean_em": 0.535,
+        "mean_em_ci95": [
+          0.465,
+          0.605
+        ],
+        "mean_f1": 0.675094,
+        "mean_f1_ci95": [
+          0.615378,
+          0.732197
+        ],
+        "p_both_gold_retrieved": 0.885,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 177,
+        "em_given_both_gold": 0.59322,
+        "f1_given_both_gold": 0.740825,
+        "em_given_not_both_gold": 0.086957
+      }
+    },
+    "optimal_vs_max_k_f1": {}
+  },
+  "run_7e9dac338441": {
+    "model": "llama3.2:3b",
+    "experiment_name": "hotpotqa_test_llama3.2_3b_modeB_bm25_json_q_after_rep1",
+    "optimal_k_em": 40,
+    "optimal_k_f1": 40,
+    "by_k": {
+      "2": {
+        "k": 2,
+        "n_cases": 200,
+        "mean_em": 0.35,
+        "mean_em_ci95": [
+          0.285,
+          0.415
+        ],
+        "mean_f1": 0.454746,
+        "mean_f1_ci95": [
+          0.391462,
+          0.520024
+        ],
+        "p_both_gold_retrieved": 0.245,
+        "p_any_gold_retrieved": 0.91,
+        "n_both_gold_retrieved": 49,
+        "em_given_both_gold": 0.612245,
+        "f1_given_both_gold": 0.751297,
+        "em_given_not_both_gold": 0.264901
+      },
+      "3": {
+        "k": 3,
+        "n_cases": 200,
+        "mean_em": 0.34,
+        "mean_em_ci95": [
+          0.275,
+          0.405
+        ],
+        "mean_f1": 0.454562,
+        "mean_f1_ci95": [
+          0.393258,
+          0.5186
+        ],
+        "p_both_gold_retrieved": 0.355,
+        "p_any_gold_retrieved": 0.96,
+        "n_both_gold_retrieved": 71,
+        "em_given_both_gold": 0.591549,
+        "f1_given_both_gold": 0.754131,
+        "em_given_not_both_gold": 0.20155
+      },
+      "5": {
+        "k": 5,
+        "n_cases": 200,
+        "mean_em": 0.41,
+        "mean_em_ci95": [
+          0.34,
+          0.48
+        ],
+        "mean_f1": 0.527077,
+        "mean_f1_ci95": [
+          0.465619,
+          0.591237
+        ],
+        "p_both_gold_retrieved": 0.515,
+        "p_any_gold_retrieved": 0.985,
+        "n_both_gold_retrieved": 103,
+        "em_given_both_gold": 0.592233,
+        "f1_given_both_gold": 0.72062,
+        "em_given_not_both_gold": 0.216495
+      },
+      "10": {
+        "k": 10,
+        "n_cases": 200,
+        "mean_em": 0.435,
+        "mean_em_ci95": [
+          0.365,
+          0.505
+        ],
+        "mean_f1": 0.563822,
+        "mean_f1_ci95": [
+          0.50173,
+          0.627327
+        ],
+        "p_both_gold_retrieved": 0.74,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 148,
+        "em_given_both_gold": 0.527027,
+        "f1_given_both_gold": 0.662926,
+        "em_given_not_both_gold": 0.173077
+      },
+      "20": {
+        "k": 20,
+        "n_cases": 200,
+        "mean_em": 0.43,
+        "mean_em_ci95": [
+          0.36,
+          0.5
+        ],
+        "mean_f1": 0.563308,
+        "mean_f1_ci95": [
+          0.501964,
+          0.626014
+        ],
+        "p_both_gold_retrieved": 0.825,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 165,
+        "em_given_both_gold": 0.515152,
+        "f1_given_both_gold": 0.653082,
+        "em_given_not_both_gold": 0.028571
+      },
+      "40": {
+        "k": 40,
+        "n_cases": 200,
+        "mean_em": 0.45,
+        "mean_em_ci95": [
+          0.38,
+          0.52
+        ],
+        "mean_f1": 0.57479,
+        "mean_f1_ci95": [
+          0.511994,
+          0.638003
+        ],
+        "p_both_gold_retrieved": 0.885,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 177,
+        "em_given_both_gold": 0.491525,
+        "f1_given_both_gold": 0.622845,
+        "em_given_not_both_gold": 0.130435
+      }
+    },
+    "optimal_vs_max_k_f1": {}
+  },
+  "run_d7675291afc2": {
+    "model": "gemma3:4b",
+    "experiment_name": "hotpotqa_test_gemma3_4b_modeB_bm25_json_q_after_rep1",
+    "optimal_k_em": 10,
+    "optimal_k_f1": 10,
+    "by_k": {
+      "2": {
+        "k": 2,
+        "n_cases": 200,
+        "mean_em": 0.31,
+        "mean_em_ci95": [
+          0.25,
+          0.375
+        ],
+        "mean_f1": 0.443857,
+        "mean_f1_ci95": [
+          0.382248,
+          0.505639
+        ],
+        "p_both_gold_retrieved": 0.245,
+        "p_any_gold_retrieved": 0.91,
+        "n_both_gold_retrieved": 49,
+        "em_given_both_gold": 0.571429,
+        "f1_given_both_gold": 0.815666,
+        "em_given_not_both_gold": 0.225166
+      },
+      "3": {
+        "k": 3,
+        "n_cases": 200,
+        "mean_em": 0.335,
+        "mean_em_ci95": [
+          0.27,
+          0.4
+        ],
+        "mean_f1": 0.46368,
+        "mean_f1_ci95": [
+          0.401058,
+          0.525849
+        ],
+        "p_both_gold_retrieved": 0.355,
+        "p_any_gold_retrieved": 0.96,
+        "n_both_gold_retrieved": 71,
+        "em_given_both_gold": 0.549296,
+        "f1_given_both_gold": 0.768439,
+        "em_given_not_both_gold": 0.217054
+      },
+      "5": {
+        "k": 5,
+        "n_cases": 200,
+        "mean_em": 0.38,
+        "mean_em_ci95": [
+          0.31,
+          0.45
+        ],
+        "mean_f1": 0.498253,
+        "mean_f1_ci95": [
+          0.434323,
+          0.561914
+        ],
+        "p_both_gold_retrieved": 0.515,
+        "p_any_gold_retrieved": 0.985,
+        "n_both_gold_retrieved": 103,
+        "em_given_both_gold": 0.553398,
+        "f1_given_both_gold": 0.710453,
+        "em_given_not_both_gold": 0.195876
+      },
+      "10": {
+        "k": 10,
+        "n_cases": 200,
+        "mean_em": 0.405,
+        "mean_em_ci95": [
+          0.335,
+          0.475
+        ],
+        "mean_f1": 0.524271,
+        "mean_f1_ci95": [
+          0.460361,
+          0.587544
+        ],
+        "p_both_gold_retrieved": 0.74,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 148,
+        "em_given_both_gold": 0.506757,
+        "f1_given_both_gold": 0.657251,
+        "em_given_not_both_gold": 0.115385
+      },
+      "20": {
+        "k": 20,
+        "n_cases": 200,
+        "mean_em": 0.365,
+        "mean_em_ci95": [
+          0.3,
+          0.43
+        ],
+        "mean_f1": 0.498006,
+        "mean_f1_ci95": [
+          0.436215,
+          0.560353
+        ],
+        "p_both_gold_retrieved": 0.825,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 165,
+        "em_given_both_gold": 0.436364,
+        "f1_given_both_gold": 0.580148,
+        "em_given_not_both_gold": 0.028571
+      },
+      "40": {
+        "k": 40,
+        "n_cases": 200,
+        "mean_em": 0.35,
+        "mean_em_ci95": [
+          0.285,
+          0.415
+        ],
+        "mean_f1": 0.486669,
+        "mean_f1_ci95": [
+          0.423915,
+          0.547506
+        ],
+        "p_both_gold_retrieved": 0.885,
+        "p_any_gold_retrieved": 1.0,
+        "n_both_gold_retrieved": 177,
+        "em_given_both_gold": 0.389831,
+        "f1_given_both_gold": 0.539151,
+        "em_given_not_both_gold": 0.043478
+      }
+    },
+    "optimal_vs_max_k_f1": {
+      "comparison": "k=10 minus k=40",
+      "n_paired": 200,
+      "mean_f1_diff": 0.037602,
+      "ci95": [
+        -0.009888,
+        0.085206
+      ],
+      "p_value": 0.124488,
+      "tost_005": {
+        "n": 200,
+        "margin": 0.05,
+        "alpha": 0.05,
+        "mean_diff": 0.037602,
+        "ci90": [
+          -0.001489,
+          0.077587
+        ],
+        "ci95": [
+          -0.009888,
+          0.085206
+        ],
+        "p_lower_boot": 0.0003,
+        "p_upper_boot": 0.307169,
+        "p_tost_boot": 0.307169,
+        "p_lower_perm": 0.0002,
+        "p_upper_perm": 0.305769,
+        "p_tost_perm": 0.305769,
+        "p_two_sided_diff": 0.124488,
+        "equivalent": false,
+        "conclusion": "inconclusive",
+        "bootstrap_iterations": 10000,
+        "permutation_iterations": 10000
+      }
+    }
+  }
+}
