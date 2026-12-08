@@ -1,0 +1,3 @@
+case_id,question,gold_answer,answer_aliases,evidence_ids,distractor_ids,domain,difficulty
+sample_0001,"What is the minimum attendance requirement?",75%,"75 percent|seventy-five percent",synthetic_v1_chunk_0000,,university_policy,easy
+sample_0002,"What water resistance rating does the AquaPulse X4 carry?",IP68,"ip68|IP68 rating",synthetic_v1_chunk_0007,,product_specs,easy
