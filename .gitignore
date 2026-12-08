@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Secrets & local config
+.env
+.env.local
+
+# Local runtime storage & databases (keep directory placeholders)
+storage/*.db
+storage/*.db-journal
+storage/*.db-wal
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/indexes/*
+!storage/indexes/.gitkeep
+
+# Testing & IDE
+.pytest_cache/
+.coverage
+.DS_Store
+.vscode/
+.idea/
+.env
+.venv/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+storage/indexes/*.pkl
+data/empirical_results/run_*
+data/empirical_results/human_audit_150_key.json

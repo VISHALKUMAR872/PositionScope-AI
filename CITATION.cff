@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "PositionScope AI: Query Placement, Context-Length Dilution, and Topical Distractor Competition Across Small LLM Families"
+message: "If you use this software or empirical benchmark dataset, please cite it using the metadata below."
+type: software
+authors:
+  - name: "PositionScope AI Research Workbench"
+version: "0.22.0"
+date-released: "2026-12-08"
+license: MIT
+keywords:
+  - large-language-models
+  - long-context
+  - position-bias
+  - retrieval-augmented-generation
+  - reproducibility

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies and dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest-cov ruff mypy pip-audit
+
+      - name: Lint with ruff
+        run: ruff check src tests app.py pages
+
+      - name: Type check with mypy
+        run: mypy src/positionscope --ignore-missing-imports
+
+      - name: Run pytest with branch coverage gate
+        run: pytest -v --cov=positionscope --cov-branch --cov-report=term-missing --cov-fail-under=60
+
+      - name: Audit dependencies for known vulnerabilities
+        run: pip-audit -r requirements.txt
