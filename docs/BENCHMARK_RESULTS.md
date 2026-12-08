@@ -415,3 +415,13 @@ Scaling `40_low_relevance_matched8` (natural low-overlap Wikipedia padding + bas
 | `qwen3.5:4b` (`run_16ac788c0677`) | F1 | `0.786` | `0.769` | `-0.016` (`[-0.032, -0.000]`) | `0.0005` / `0.0001` | **`0.0020`** | **Equivalent** |
 | `llama3.2:3b` (`run_01e0def7097e`) | EM | `0.235` | `0.223` | `-0.012` (`[-0.038, +0.014]`) | `0.0074` / `0.0082` | **`0.0148`** | **Equivalent** |
 | `llama3.2:3b` (`run_01e0def7097e`) | F1 | `0.308` | `0.301` | `-0.007` (`[-0.033, +0.019]`) | `0.0033` / `0.0033` | **`0.0099`** | **Equivalent** |
+
+### 6.8 Mode B Hybrid RRF vs. BM25 End-to-End Sweep (`k in {2, 3, 5, 10, 20, 40}`, `n = 200`, `3,600` Calls, `data/empirical_results/v31_mode_b_hybrid_vs_bm25.json`)
+
+Hybrid RRF (`k = 60`) `P(BothGold)` rises `0.250 -> 0.350 -> 0.515 -> 0.760 -> 0.855 -> 0.900` (`0.0%` errors, `Context -> Q`, fixed `num_ctx = 16384`):
+
+| Model (Hybrid Run ID) | Hybrid `k = 10` EM / F1 | Hybrid `k = 20` EM / F1 | Hybrid `k = 40` EM / F1 | Hybrid ? BM25 at `k = 40` F1 (`p`) | Fixed Cohort `BothGold@k=10` (`n = 152`) `k = 10 -> 40` F1 (`p`) |
+|---|---|---|---|---|---|
+| `qwen3.5:4b` (`run_95915020704c`) | `0.520 / 0.639` | `0.550 / 0.674` | `0.550 / 0.689` | `+0.014` (`0.335`) | `-0.025` (`0.213`) |
+| `llama3.2:3b` (`run_80d6ccccc37d`) | `0.440 / 0.565` | `0.455 / 0.580` | `0.445 / 0.575` | `-0.000` (`0.992`) | `-0.042` (`0.139`) |
+| `gemma3:4b` (`run_d0d48c57554f`) | `0.430 / 0.544` | `0.380 / 0.537` | `0.400 / 0.542` | **`+0.055` (`0.0245`)** | `-0.032` (`0.304`) |
