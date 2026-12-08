@@ -376,7 +376,7 @@ streamlit run app.py
 
 ## 11. Limitations and Known Issues
 
-1. **`Context -> Q` sample size:** The `Context -> Q` (`json_q_after`) decomposition (`gold_only`, `10-hard`, `40-neutral`, `40-hard`) and `json_q_after_schema_before` isolation control were executed post hoc at $n = 100$ on `llama3.2:3b` and `gemma3:4b` (and `40-hard` on `qwen3.5:4b`), whereas the primary `Q -> Context` grid spans all $n = 200$ cases.
+1. **`Context -> Q` sample size:** The `Context -> Q` (`json_q_after`) decomposition (`gold_only`, `10-hard`, `40-neutral`, `40-hard`) and `json_q_after_schema_before` isolation control were executed post hoc at $n = 100$ across all three primary families (`qwen3.5:4b`, `llama3.2:3b`, `gemma3:4b`), whereas the primary `Q -> Context` grid spans all $n = 200$ cases.
 2. **Model scale and quantization:** Evaluated models are quantized 1B--4.2B local models (`Q4_K_M`). Extending the within-family scale contrast beyond `llama3.2:1b` vs. `3b` to ≥ 7B–70B models and `Q4` vs. `Q8` quantization remains future work.
 3. **Single benchmark domain:** All real-LLM experiments use multi-hop Wikipedia QA (`hotpotqa_test`). Generalization to single-hop, domain-specific, or longer (≥ 32k) documents is not yet tested.
 4. **Pilot sample size for TOST equivalence:** The 2×2 filler-type factorial and 5-point dose-response studies were executed on $n = 50$ cases under `Q -> Context`; strict $\pm 0.05$ F1 TOST equivalence remains inconclusive at $n = 50$, and the planned $n = 200$ natural low-relevance expansion was not run.

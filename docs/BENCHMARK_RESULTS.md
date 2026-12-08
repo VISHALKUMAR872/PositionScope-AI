@@ -1,6 +1,6 @@
 # PositionScope AI — Measured Benchmarks & Empirical Results
 
-> **Abstract:** We evaluate prompt layout (`Q -> Context` vs. `Context -> Q`), context-length dilution, position bias, and topical distractor competition across **three independent local quantized LLM families** (`qwen3.5:4b`, `llama3.2:3b`, and `gemma3:4b`; `Q4_K_M`, fixed `num_ctx = 16384`) plus a within-family scale control (`llama3.2:1b`) on `n = 200` held-out multi-hop HotpotQA cases (`0.0%` provider errors). Under the default question-first template (`Q -> Context`, `10,200` calls), expanding `10 -> 40` chunks with token-matched neutral filler collapses `llama3.2:3b` (`-0.141` F1) and `gemma3:4b` (`-0.221` F1; both `p_holm_8 = 0.0008`) while leaving `qwen3.5:4b` unchanged (`-0.005` F1, `p_holm_8 = 1.0`) and selectively sensitive to topical hard negatives (`-0.061` F1, `p_holm_8 = 0.0012`). Post hoc `Context -> Q` runs (`json_q_after`, paired `n = 100`) show that prompt layout is the dominant driver of the Llama/Gemma collapse (`+0.294` to `+0.396` F1, `p_holm_14 = 0.0014`), revealing universal topical competition across all three 3B–4.2B models (`-0.061` to `-0.092` F1). In Mode B end-to-end BM25 RAG (`n = 200`, `Context -> Q`), fixed-cohort `BothGold@k=10` analysis (`n = 148`) isolates a significant `k = 10 -> 40` reader drop on `gemma3:4b` (`-0.095` EM, `p = 0.0137`; `-0.080` F1, `p = 0.0060`) and a significant cross-model `(k=40 - k=10)` F1 slope divergence between `gemma3:4b` and `qwen3.5:4b` (`-0.088` F1, `p_holm_6 = 0.0204`).
+> **Abstract:** We evaluate prompt layout (`Q -> Context` vs. `Context -> Q`), context-length dilution, position bias, and topical distractor competition across **three independent local quantized LLM families** (`qwen3.5:4b`, `llama3.2:3b`, and `gemma3:4b`; `Q4_K_M`, fixed `num_ctx = 16384`) plus a within-family scale control (`llama3.2:1b`) on `n = 200` held-out multi-hop HotpotQA cases (`0.0%` provider errors). Under the default question-first template (`Q -> Context`, `10,200` calls), expanding `10 -> 40` chunks with token-matched neutral filler collapses `llama3.2:3b` (`-0.141` F1) and `gemma3:4b` (`-0.221` F1; both `p_holm_12 = 0.0008`) while leaving `qwen3.5:4b` unchanged (`-0.005` F1, `p_holm_12 = 1.0`) and selectively sensitive to topical hard negatives (`-0.061` F1, `p_holm_12 = 0.0012`). Post hoc `Context -> Q` runs (`json_q_after`, paired `n = 100`) show that prompt layout is the dominant driver of the Llama/Gemma collapse (`+0.294` to `+0.396` F1, `p_holm_14 = 0.0014`), revealing universal topical competition across all three 3B–4.2B models (`-0.061` to `-0.092` F1). In Mode B end-to-end BM25 RAG (`n = 200`, `Context -> Q`), fixed-cohort `BothGold@k=10` analysis (`n = 148`) isolates a significant `k = 10 -> 40` reader drop on `gemma3:4b` (`-0.095` EM, `p = 0.0137`; `-0.080` F1, `p = 0.0060`) and a significant cross-model `(k=40 - k=10)` F1 slope divergence between `gemma3:4b` and `qwen3.5:4b` (`-0.088` F1, `p_holm_6 = 0.0204`).
 
 All numbers in this document were measured directly by executing the codebase. Real LLM runs, 10k-passage retrieval evaluations, and local system microbenchmarks are strictly separated from offline `MockLLMProvider` verification runs. Raw CSV, JSON, and PDF outputs for all empirical runs are exported under `data/empirical_results/`. Documented estimands, TOST correction-family policies, and falsification rules are recorded in `docs/ANALYSIS_PLAN.md` (with subsequent prompt-layout, outcome-audit, distractor-copy, Mode B, and v25 sensitivity analyses labeled explicitly as post hoc).
 
@@ -78,7 +78,7 @@ All numbers in this document were measured directly by executing the codebase. R
 
 **Within-Model Decomposition (8-Test Holm–Bonferroni Family, `n = 200`, `B = 10,000 / R = 10,000`):**
 
-| Model | Manipulation | Paired $\Delta$ EM `[95% CI]` | Raw `p` / `p_holm_8` | Paired $\Delta$ F1 `[95% CI]` | Raw `p` / `p_holm_8` | 
+| Model | Manipulation | Paired $\Delta$ EM `[95% CI]` | Raw `p` / `p_holm_12` | Paired $\Delta$ F1 `[95% CI]` | Raw `p` / `p_holm_12` | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
 | **`llama3.2:3b`** | **Neutral expansion** ($40_{\text{neut}} - 10$) | **`-0.104`** `[-0.139, -0.069]` | `0.0001` / **`0.0008`** | **`-0.141`** `[-0.178, -0.105]` | `0.0001` / **`0.0008`** | 
 | **`llama3.2:3b`** | **Topical competition** ($40_{\text{hard}} - 40_{\text{neut}}$) | `-0.026` `[-0.055, +0.003]` | `0.0873` / `0.3492` | `-0.017` `[-0.046, +0.013]` | `0.2608` / `0.7823` | 
@@ -124,9 +124,9 @@ Using the ratio-of-means ceiling normalization $\hat{N}_{m,c} = (\bar{Y}_{m,c} -
 
 * **Within-Model `gemma3:4b` Ablation (8-Test Holm–Bonferroni Family with Qwen, `B = 10,000 / R = 10,000`):**
 
-  * **Neutral expansion (`10 → 40_neut`):** EM **`-0.169 [-0.213, -0.127]`** (`p_holm_8 = 0.0008`); F1 **`-0.221 [-0.264, -0.178]`** (`p_holm_8 = 0.0008`).
+  * **Neutral expansion (`10 → 40_neut`):** EM **`-0.169 [-0.213, -0.127]`** (`p_holm_12 = 0.0008`); F1 **`-0.221 [-0.264, -0.178]`** (`p_holm_12 = 0.0008`).
 
-  * **Topical competition (`40_neut → 40_hard`):** EM `+0.003 [-0.024, +0.032]` (`p_holm_8 = 1.0000`); F1 `+0.016 [-0.015, +0.047]` (`p_holm_8 = 1.0000`).
+  * **Topical competition (`40_neut → 40_hard`):** EM `+0.003 [-0.024, +0.032]` (`p_holm_12 = 1.0000`); F1 `+0.016 [-0.015, +0.047]` (`p_holm_12 = 1.0000`).
 
 * **Direct Cross-Model Interaction (`gemma3:4b − qwen3.5:4b`, 4-Test Holm–Bonferroni Family — ALL FOUR Significant in Opposite Directions):**
 
@@ -381,23 +381,24 @@ Holding the exact `n = 148` cases where BM25 already retrieved both gold passage
 
 Keeping the JSON schema instructions before the context and moving **only `Question:`** after the 40-chunk context (`0.0%` errors, `500` calls/model, fixed `num_ctx = 16384`):
 
-| Model (Run ID) | `json_q_after_schema_before` EM / F1 | vs. `Q -> Context` $\Delta$ EM / F1 (`p_holm_8`) | vs. `json_q_after` $\Delta$ EM / F1 (`p_two_sided`) | Paired `?0.05` TOST vs. `json_q_after` |
+| Model (Run ID) | `json_q_after_schema_before` EM / F1 | vs. `Q -> Context` $\Delta$ EM / F1 (`p_holm_12`) | vs. `json_q_after` $\Delta$ EM / F1 (`p_two_sided`) | Paired `?0.05` TOST vs. `json_q_after` |
 |---|---|---|---|---|
 | `gemma3:4b` (`run_e4fa4b089730`) | `0.338 / 0.465` (`0.43->0.29->0.27->0.24->0.46`) | `+0.226 / +0.287` (`0.0008` / `0.0008`) | `-0.018 / -0.016` (`0.412` / `0.382`) | F1 **Equivalent** (`p_tost = 0.0271`); EM borderline (`0.0548`) |
 | `llama3.2:3b` (`run_c71b6e3ef2b9`) | `0.440 / 0.582` (`0.46->0.43->0.40->0.43->0.48`) | `+0.240 / +0.313` (`0.0008` / `0.0008`) | `+0.016 / +0.018` (`0.442` / `0.306`) | EM & F1 **Equivalent** (`p_tost = 0.0321` / `0.0345`) |
 
-### 6.5 Within-Layout `Context -> Q` Decomposition & Ceiling Normalization (`n = 100`, `data/empirical_results/v27_c_to_q_full_decomposition.json`)
+### 6.5 Within-Layout `Context -> Q` Decomposition & Ceiling Normalization (`n = 100`, `data/empirical_results/v29_three_family_c_to_q.json`)
 
 Running `gold_only` (`100` calls) and `10-hard` (`500` calls) directly under `json_q_after` (`run_46f629a6e541` on `llama3.2:3b`, `run_ba394742b4fa` on `gemma3:4b`, `0.0%` errors, fixed `num_ctx = 16384`):
 
-| Model | `gold_only` (`C->Q`) EM / F1 | `10-hard` (`C->Q`) EM / F1 (Norm. F1) | `40-neut` (`C->Q`) EM / F1 (Norm. F1) | `40-hard` (`C->Q`) EM / F1 (Norm. F1) | `10 -> 40_neut` F1 (`p` / `p_holm_8`) | `40_neut -> 40_hard` F1 (`p` / `p_holm_8`) |
+| Model | `gold_only` (`C->Q`) EM / F1 | `10-hard` (`C->Q`) EM / F1 (Norm. F1) | `40-neut` (`C->Q`) EM / F1 (Norm. F1) | `40-hard` (`C->Q`) EM / F1 (Norm. F1) | `10 -> 40_neut` F1 (`p` / `p_holm_12`) | `40_neut -> 40_hard` F1 (`p` / `p_holm_12`) |
 |---|---|---|---|---|---|---|
+| `qwen3.5:4b` | `0.670 / 0.797` | `0.610 / 0.765` (`94.2%`) | `0.604 / 0.746` (`90.9%`) | `0.572 / 0.726` (`87.2%`) | `-0.018` (`0.095` / `0.569`) | `-0.021` (`0.321` / `1.000`) |
 | `llama3.2:3b` | `0.560 / 0.719` | `0.494 / 0.664` (`89.9%`) | `0.506 / 0.656` (`88.4%`) | `0.424 / 0.564` (`71.7%`) | `-0.008` (`0.704` / `1.000`) | **`-0.092`** (`0.0004` / **`0.0032`**) |
 | `gemma3:4b` | `0.640 / 0.791` | `0.488 / 0.622` (`70.8%`) | `0.426 / 0.557` (`59.6%`) | `0.356 / 0.480` (`46.4%`) | `-0.065` (`0.0156` / `0.0624`) | **`-0.076`** (`0.0005` / **`0.0035`**) |
 
 ### 6.6 Mitigation Sweep: `balanced_edge` (Mode B, `k = 40`, `n = 200`) & `json_q_sandwich` (Mode A, `40-hard`, `n = 100`, `data/empirical_results/v28_mitigation_sweep.json`)
 
-| Comparison (Run ID) | Base EM / F1 | Mitigation EM / F1 | Paired $\Delta$ EM (`p` / `p_holm_8`) | Paired $\Delta$ F1 (`p` / `p_holm_8`) | Paired `?0.05` TOST Conclusion |
+| Comparison (Run ID) | Base EM / F1 | Mitigation EM / F1 | Paired $\Delta$ EM (`p` / `p_holm_12`) | Paired $\Delta$ F1 (`p` / `p_holm_12`) | Paired `?0.05` TOST Conclusion |
 |---|---|---|---|---|---|
 | Mode B `balanced_edge` vs. `relevance_first`, `gemma3:4b` (`run_1362164d2777`, `n = 200`) | `0.350 / 0.487` | `0.345 / 0.481` | `-0.005` (`1.000` / `1.000`) | `-0.006` (`0.817` / `1.000`) | **Equivalent** on EM (`p_tost = 0.0469`) & F1 (`0.0331`) |
 | Mode B `balanced_edge` vs. `relevance_first`, `llama3.2:3b` (`run_ee130b0a861a`, `n = 200`) | `0.450 / 0.575` | `0.405 / 0.531` | `-0.045` (`0.108` / `0.325`) | `-0.044` (`0.051` / `0.203`) | Inconclusive (trends negative) |
