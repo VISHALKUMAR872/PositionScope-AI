@@ -1,0 +1,20 @@
+{
+  "bm25": {
+    "backend": "bm25",
+    "recall_at_5": 0.4558,
+    "recall_at_10": 0.5192,
+    "avg_ms": 35.96
+  },
+  "tfidf_cosine": {
+    "backend": "tfidf_cosine_sparse",
+    "recall_at_5": 0.4642,
+    "recall_at_10": 0.54,
+    "avg_ms": 17.11
+  },
+  "hybrid_rrf": {
+    "backend": "hybrid_rrf(bm25+sentence_transformers_faiss:sentence-transformers/all-MiniLM-L6-v2,k=60)",
+    "recall_at_5": 0.4933,
+    "recall_at_10": 0.59,
+    "avg_ms": 54.17
+  }
+}

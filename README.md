@@ -404,3 +404,14 @@ This repository is an active research project and has not yet undergone peer rev
 ## 13. License
 
 Released under the [MIT License](LICENSE).
+
+### Cross-Dataset Replication: MuSiQue (`n = 100`, `40-hard`, 2–4 Hop QA)
+
+Replicating the `Q → Context` vs. `Context → Q` contrast on a 10,000-passage MuSiQue corpus (`bdsaglam/musique`, `scripts/prepare_musique.py`, `data/empirical_results/v32_musique_replication.json`, 3,000 calls, `0.0%` errors) reproduces the exact three-family split:
+
+| Model | `Q → Context` (EM / F1) | `Context → Q` (EM / F1) | Δ EM | Δ F1 | $p_{\text{Holm-6}}$ (EM / F1) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `qwen3.5:4b` | `0.288 / 0.3760` | `0.272 / 0.3894` | `-0.016` | `+0.0134` | `1.0 / 1.0` |
+| `llama3.2:3b` | `0.066 / 0.1098` | `0.190 / 0.2705` | **`+0.124`** | **`+0.1608`** | **`0.0012 / 0.0006`** |
+| `gemma3:4b` | `0.050 / 0.0967` | `0.126 / 0.2349` | **`+0.076`** | **`+0.1382`** | **`0.0120 / 0.0006`** |
+

@@ -425,3 +425,17 @@ Hybrid RRF (`k = 60`) `P(BothGold)` rises `0.250 -> 0.350 -> 0.515 -> 0.760 -> 0
 | `qwen3.5:4b` (`run_95915020704c`) | `0.520 / 0.639` | `0.550 / 0.674` | `0.550 / 0.689` | `+0.014` (`0.335`) | `-0.025` (`0.213`) |
 | `llama3.2:3b` (`run_80d6ccccc37d`) | `0.440 / 0.565` | `0.455 / 0.580` | `0.445 / 0.575` | `-0.000` (`0.992`) | `-0.042` (`0.139`) |
 | `gemma3:4b` (`run_d0d48c57554f`) | `0.430 / 0.544` | `0.380 / 0.537` | `0.400 / 0.542` | **`+0.055` (`0.0245`)** | `-0.032` (`0.304`) |
+
+## 7. Cross-Dataset Replication: MuSiQue (`v32`)
+
+To test whether the three-family prompt-layout interaction generalizes beyond HotpotQA, we constructed a 10,000-passage MuSiQue corpus (`bdsaglam/musique`, answerable validation split, `scripts/prepare_musique.py`) with `musique_dev` (`n = 20`) and `musique_test` (`n = 100`, 2–4 hop compositional QA) and evaluated all three families at `40-hard` (`num_ctx = 16384`, 3,000 calls, `0.0%` error rate; `data/empirical_results/v32_musique_replication.json`).
+
+- **10k-Passage Retrieval Benchmark (`data/musique_retrieval_benchmark.json`):** BM25 Recall@5 / Recall@10 = `0.4558 / 0.5192` (`35.96 ms`), TF-IDF = `0.4642 / 0.5400` (`17.11 ms`), Hybrid RRF = `0.4933 / 0.5900` (`54.17 ms`).
+
+| Model | `Q → Context` (EM / F1) | `Context → Q` (EM / F1) | Δ EM (95% CI) | Δ F1 (95% CI) | $p_{\text{Holm-6}}$ (EM / F1) | Run IDs |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `qwen3.5:4b` | `0.288 / 0.3760` | `0.272 / 0.3894` | `-0.016` (`[-0.082, +0.050]`) | `+0.0134` (`[-0.0432, +0.0700]`) | `1.0 / 1.0` | `53b3d40525e9`, `2dcab861a77d` |
+| `llama3.2:3b` | `0.066 / 0.1098` | `0.190 / 0.2705` | `+0.124` (`[+0.060, +0.188]`) | `+0.1608` (`[+0.0942, +0.2266]`) | `0.0012 / 0.0006` | `4fddc05bc5bd`, `8740a7fec5e0` |
+| `gemma3:4b` | `0.050 / 0.0967` | `0.126 / 0.2349` | `+0.076` (`[+0.030, +0.126]`) | `+0.1382` (`[+0.0903, +0.1890]`) | `0.0120 / 0.0006` | `9903fdc35871`, `ee0b7e906e19` |
+
+**Takeaway:** The HotpotQA layout interaction replicates on harder 2–4 hop compositional QA: `llama3.2:3b` and `gemma3:4b` suffer severe `Q → Context` collapse and gain large, Holm-significant rescues under `Context → Q`, whereas `qwen3.5:4b` remains layout-invariant.
