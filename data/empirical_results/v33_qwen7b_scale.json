@@ -1,0 +1,48 @@
+{
+  "model": "qwen2.5:7b",
+  "dataset": "hotpotqa_test",
+  "condition": "40_hard_negative",
+  "n_cases": 100,
+  "q_before_csv": "run_4855932667da_qwen2.5_7b.csv",
+  "q_after_csv": "run_e500f5345b94_qwen2.5_7b_json_q_after.csv",
+  "q_before_em": 0.4,
+  "q_after_em": 0.482,
+  "q_before_f1": 0.5377,
+  "q_after_f1": 0.615,
+  "paired_em": {
+    "mean_diff": 0.082,
+    "ci95": [
+      0.014,
+      0.15
+    ],
+    "p_perm": 0.022398,
+    "p_holm_4": 0.044796
+  },
+  "paired_f1": {
+    "mean_diff": 0.0773,
+    "ci95": [
+      0.021,
+      0.1331
+    ],
+    "p_perm": 0.008999,
+    "p_holm_4": 0.026997
+  },
+  "paired_bin100_em": {
+    "mean_diff": 0.17,
+    "ci95": [
+      0.07,
+      0.27
+    ],
+    "p_perm": 0.0037,
+    "p_holm_4": 0.0148
+  },
+  "paired_gap_em": {
+    "mean_diff": -0.025,
+    "ci95": [
+      -0.1,
+      0.05
+    ],
+    "p_perm": 0.60004,
+    "p_holm_4": 0.60004
+  }
+}

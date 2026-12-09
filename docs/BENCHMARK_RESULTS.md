@@ -439,3 +439,15 @@ To test whether the three-family prompt-layout interaction generalizes beyond Ho
 | `gemma3:4b` | `0.050 / 0.0967` | `0.126 / 0.2349` | `+0.076` (`[+0.030, +0.126]`) | `+0.1382` (`[+0.0903, +0.1890]`) | `0.0120 / 0.0006` | `9903fdc35871`, `ee0b7e906e19` |
 
 **Takeaway:** The HotpotQA layout interaction replicates on harder 2–4 hop compositional QA: `llama3.2:3b` and `gemma3:4b` suffer severe `Q → Context` collapse and gain large, Holm-significant rescues under `Context → Q`, whereas `qwen3.5:4b` remains layout-invariant.
+
+## 8. Parameter-Scale Replication: `qwen2.5:7b` (`v33`)
+
+To test whether prompt-layout sensitivity disappears above 4B parameters, we evaluated `qwen2.5:7b` (7B, Ollama digest `845dbda0ea48`, `num_ctx = 12288`) on `hotpotqa_test` (`40-hard`, `n = 100`, 1,000 calls, `0.0%` errors; `data/empirical_results/v33_qwen7b_scale.json`).
+
+| Layout | Mean EM | Mean F1 | 5-Bin EM (`0/25/50/75/100%`) | Edge-to-Mid Gap (EM) | Pos. Range (EM) | Run ID |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `Q → Context` | `0.4000` | `0.5377` | `0.54 / 0.43 / 0.34 / 0.32 / 0.37` | `+0.115` | `0.220` | `4855932667da` |
+| `Context → Q` | `0.4820` | `0.6150` | `0.52 / 0.48 / 0.44 / 0.43 / 0.54` | `+0.090` | `0.110` | `e500f5345b94` |
+
+- **Paired `Context → Q` minus `Q → Context` (`B = 10,000`, `R = 10,000`):** EM **`+0.082`** (95% CI `[+0.014, +0.150]`, `p_holm_4 = 0.0448`), F1 **`+0.0773`** (95% CI `[+0.0210, +0.1331]`, `p_holm_4 = 0.0270`), Bin-100% EM **`+0.170`** (95% CI `[+0.070, +0.270]`, `p_holm_4 = 0.0148`), Edge-to-Mid Gap `-0.025` (`p_holm_4 = 0.6000`).
+- **Takeaway:** Layout sensitivity persists at 7B, and model generation/post-training (`qwen3.5:4b` at `0.572` EM, layout-invariant) dominates raw parameter count (`qwen2.5:7b` at `0.400 → 0.482` EM).

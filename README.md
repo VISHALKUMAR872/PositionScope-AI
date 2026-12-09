@@ -415,3 +415,14 @@ Replicating the `Q → Context` vs. `Context → Q` contrast on a 10,000-passage
 | `llama3.2:3b` | `0.066 / 0.1098` | `0.190 / 0.2705` | **`+0.124`** | **`+0.1608`** | **`0.0012 / 0.0006`** |
 | `gemma3:4b` | `0.050 / 0.0967` | `0.126 / 0.2349` | **`+0.076`** | **`+0.1382`** | **`0.0120 / 0.0006`** |
 
+### Parameter-Scale Replication: `qwen2.5:7b` (`n = 100`, `40-hard`, 7B)
+
+Evaluating `qwen2.5:7b` (`hotpotqa_test`, `40-hard`, 1,000 calls, `0.0%` errors, `data/empirical_results/v33_qwen7b_scale.json`) shows that prompt-layout sensitivity persists at 7B and that model generation/post-training dominates raw parameter count:
+
+| Layout | Mean EM | Mean F1 | 5-Bin EM (`0/25/50/75/100%`) | Δ EM (95% CI) | $p_{\text{Holm-4}}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `Q → Context` | `0.400` | `0.5377` | `0.54 / 0.43 / 0.34 / 0.32 / 0.37` | — | — |
+| `Context → Q` | **`0.482`** | **`0.6150`** | `0.52 / 0.48 / 0.44 / 0.43 / 0.54` | **`+0.082`** (`[+0.014, +0.150]`) | **`0.0448`** |
+
+Tail-bin (`100%`) EM jumps **`+0.170`** (`p_holm_4 = 0.0148`) and positional range halves (`0.220 → 0.110`), yet the newer 4B `qwen3.5:4b` (`0.572` EM, layout-invariant) still outperforms the older 7B `qwen2.5:7b`.
+
