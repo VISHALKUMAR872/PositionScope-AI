@@ -34,6 +34,7 @@ VALID_PROMPT_TEMPLATES = (
     "default",
     "json_q_after",
     "json_q_after_schema_before",
+    "json_q_before_schema_after",
     "json_q_sandwich",
     "forced_answer",
     "forced_answer_q_after",

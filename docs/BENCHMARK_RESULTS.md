@@ -451,3 +451,29 @@ To test whether prompt-layout sensitivity disappears above 4B parameters, we eva
 
 - **Paired `Context → Q` minus `Q → Context` (`B = 10,000`, `R = 10,000`):** EM **`+0.082`** (95% CI `[+0.014, +0.150]`, `p_holm_4 = 0.0448`), F1 **`+0.0773`** (95% CI `[+0.0210, +0.1331]`, `p_holm_4 = 0.0270`), Bin-100% EM **`+0.170`** (95% CI `[+0.070, +0.270]`, `p_holm_4 = 0.0148`), Edge-to-Mid Gap `-0.025` (`p_holm_4 = 0.6000`).
 - **Takeaway:** Layout sensitivity persists at 7B, and model generation/post-training (`qwen3.5:4b` at `0.572` EM, layout-invariant) dominates raw parameter count (`qwen2.5:7b` at `0.400 → 0.482` EM).
+
+
+## Prospective Confirmatory Study (`v34`, `hotpotqa_confirm`, `n = 200`)
+
+Preregistered in `docs/CONFIRMATORY_PROTOCOL.md` prior to running inference on a zero-overlap validation subset (`indices[220:420]`, 6,000 calls, 0.0% errors, `40-hard`, `num_ctx=16384`). All **6/6 primary hypotheses** confirmed at the permutation floor (`p_holm_6 <= 0.0006`):
+
+- `llama3.2:3b` (`Q -> Context` vs `Context -> Q`): EM `0.134 -> 0.346` (`+0.212`, 95% CI `[0.158, 0.265]`), F1 `0.2095 -> 0.4846` (`+0.2751`, `[0.2226, 0.3263]`).
+- `gemma3:4b`: EM `0.105 -> 0.300` (`+0.195`, `[0.150, 0.241]`), F1 `0.1712 -> 0.4360` (`+0.2648`, `[0.2208, 0.3099]`).
+- `qwen3.5:4b`: EM `0.473 -> 0.503` (`+0.030`), F1 `0.6206 -> 0.6603` (`+0.0397`); secondary `+-0.05` TOST (`S1/S2`) inconclusive (`p_tost_holm_2 = 0.3930`).
+- Difference-in-Differences (F1): Llama vs Qwen `+0.2354` `[0.1677, 0.3026]`, Gemma vs Qwen `+0.2251` `[0.1618, 0.2892]` (`p_holm_6 <= 0.0006`).
+- Audit file: `data/empirical_results/v34_confirmatory_n200.json`.
+
+
+## Full 2x2 Question x Schema Factorial (`v35`, `hotpotqa_test`, `n = 100`)
+
+Completes all 4 factorial cells (`Q_before/after` x `Schema_before/after`, `40-hard`, 4,000 calls, 0.0% errors):
+
+- `llama3.2:3b` cells (EM / F1): `Q_before_S_before` `0.200 / 0.2694`, `Q_before_S_after` `0.242 / 0.3202`, `Q_after_S_before` `0.440 / 0.5819`, `Q_after_S_after` `0.424 / 0.5636`.
+  - Question main effect: `+0.211` EM / `+0.2780` F1 (`p_holm_6 <= 0.0006`).
+  - Schema main effect: `+0.013` EM / `+0.0162` F1 (both pass `+-0.05` TOST, `p_tost <= 0.0032`).
+  - Q x S interaction: `-0.058` EM (`p_holm_6 = 0.0284`) / `-0.0691` F1 (`p_holm_6 = 0.0052`).
+- `gemma3:4b` cells (EM / F1): `Q_before_S_before` `0.112 / 0.1776`, `Q_before_S_after` `0.102 / 0.1757`, `Q_after_S_before` `0.338 / 0.4648`, `Q_after_S_after` `0.356 / 0.4804`.
+  - Question main effect: `+0.240` EM / `+0.2959` F1 (`p_holm_6 <= 0.0006`).
+  - Schema main effect: `+0.004` EM / `+0.0069` F1 (both pass `+-0.05` TOST, `p_tost <= 0.0002`).
+  - Q x S interaction: `+0.028` EM / `+0.0175` F1 (null, `p_holm_6 >= 0.84`).
+- Audit file: `data/empirical_results/v35_2x2_q_schema_factorial.json`.

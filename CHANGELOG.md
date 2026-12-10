@@ -1,3 +1,9 @@
+## [0.32.0] - 2026-12-11
+
+### Added
+- **P0-2 Prospective Confirmatory Study (`v34_confirmatory_n200.json`):** Preregistered `n = 200` zero-overlap HotpotQA validation study (`hotpotqa_confirm`, 6,000 calls, 0.0% errors) confirming 6/6 primary hypotheses (`p_holm_6 <= 0.0006`) across Llama-3.2-3B, Gemma-3-4B, and Qwen-3.5-4B.
+- **P0-1 Full 2x2 Question x Schema Factorial (`v35_2x2_q_schema_factorial.json`):** Added `json_q_before_schema_after` template and completed all 4 factorial cells on `llama3.2:3b` and `gemma3:4b` (4,000 calls, 0.0% errors), confirming 4/4 schema main effects within `+-0.05` TOST and revealing a modest model-specific Q x S interaction on Llama (`-0.058` EM / `-0.0691` F1).
+
 # PositionScope AI — Changelog & Engineering Hardening Summary
 
 **Date:** 2026-12-01  
