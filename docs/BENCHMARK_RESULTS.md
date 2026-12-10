@@ -477,3 +477,15 @@ Completes all 4 factorial cells (`Q_before/after` x `Schema_before/after`, `40-h
   - Schema main effect: `+0.004` EM / `+0.0069` F1 (both pass `+-0.05` TOST, `p_tost <= 0.0002`).
   - Q x S interaction: `+0.028` EM / `+0.0175` F1 (null, `p_holm_6 >= 0.84`).
 - Audit file: `data/empirical_results/v35_2x2_q_schema_factorial.json`.
+
+
+## Multi-Seed Non-Greedy Decoding Sensitivity (`v36`, `gemma3:4b`, `temperature = 0.3`, `n = 50`)
+
+Tests whether the `Context -> Q` layout effect persists under non-greedy sampling across 3 independent seeds (`42, 101, 202`, `40-hard`, 1,500 calls, 0.0% errors):
+
+- Seed 42: EM `0.1200 -> 0.4120` (`+0.2920`, `[0.176, 0.408]`), F1 `0.1850 -> 0.5127` (`+0.3277`, `[0.2208, 0.4307]`, `p_holm_6 <= 0.0006`).
+- Seed 101: EM `0.1360 -> 0.3840` (`+0.2480`, `[0.132, 0.360]`), F1 `0.1832 -> 0.5253` (`+0.3421`, `[0.2395, 0.4388]`, `p_holm_6 <= 0.0006`).
+- Seed 202: EM `0.1200 -> 0.4120` (`+0.2920`, `[0.188, 0.400]`), F1 `0.1963 -> 0.5322` (`+0.3359`, `[0.2375, 0.4341]`, `p_holm_6 <= 0.0006`).
+- Pooled 3-seed case-clustered gain: `+0.2773` EM (seed SD `0.0254`, `[0.176, 0.380]`, `p <= 0.0001`), `+0.3352` F1 (seed SD `0.0072`, `[0.2475, 0.4198]`, `p <= 0.0001`).
+- Matched-50 comparison vs greedy (`temperature = 0.0`: `+0.2120` EM / `+0.2306` F1): non-greedy sampling increases the layout gain by `+0.0653` EM (`p = 0.0196`) / `+0.1046` F1 (`p = 0.0005`).
+- Audit file: `data/empirical_results/v36_multiseed_decoding.json`.

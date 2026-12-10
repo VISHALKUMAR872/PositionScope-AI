@@ -1,3 +1,8 @@
+## [0.33.0] - 2026-12-11
+
+### Added
+- **P0-4 Multi-Seed Non-Greedy Decoding Sensitivity (`v36_multiseed_decoding.json`):** Exposed `--temperature` in `scripts/run_empirical_study.py` and ran 3 seeds (`42, 101, 202`) at `temperature = 0.3` on `gemma3:4b` (`hotpotqa_test`, `40-hard`, `n = 50`, 1,500 calls, 0.0% errors). Pooled 3-seed gain is `+0.2773` EM (SD `0.0254`) / `+0.3352` F1 (SD `0.0072`, `p <= 0.0001`), exceeding greedy `temperature = 0.0` on the same 50 cases (`+0.0653` EM / `+0.1046` F1).
+
 ## [0.32.0] - 2026-12-11
 
 ### Added

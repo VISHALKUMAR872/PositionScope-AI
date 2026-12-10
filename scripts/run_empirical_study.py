@@ -47,6 +47,7 @@ def main() -> None:
     parser.add_argument("--rpm", type=float, default=None, help="Token-bucket requests per minute cap")
     parser.add_argument("--repeats", type=int, default=1, help="Repeat runs to measure hosted-model variance")
     parser.add_argument("--resume-run-id", type=str, default=None)
+    parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature (default 0.0 for greedy decoding).")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--evaluation-mode",
@@ -126,7 +127,7 @@ def main() -> None:
             retrieval_top_k=args.retrieval_top_k,
             provider=args.provider,
             model=args.model,
-            temperature=0.0,
+            temperature=args.temperature,
             max_output_tokens=256,
             context_lengths=args.context_lengths,
             position_bins=[0, 25, 50, 75, 100],
