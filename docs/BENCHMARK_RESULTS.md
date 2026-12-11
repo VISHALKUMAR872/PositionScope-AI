@@ -489,3 +489,14 @@ Tests whether the `Context -> Q` layout effect persists under non-greedy samplin
 - Pooled 3-seed case-clustered gain: `+0.2773` EM (seed SD `0.0254`, `[0.176, 0.380]`, `p <= 0.0001`), `+0.3352` F1 (seed SD `0.0072`, `[0.2475, 0.4198]`, `p <= 0.0001`).
 - Matched-50 comparison vs greedy (`temperature = 0.0`: `+0.2120` EM / `+0.2306` F1): non-greedy sampling increases the layout gain by `+0.0653` EM (`p = 0.0196`) / `+0.1046` F1 (`p = 0.0005`).
 - Audit file: `data/empirical_results/v36_multiseed_decoding.json`.
+
+
+## Balanced 3x2 Length x Topicality Factorial (`v37`, `gemma3:4b`, `Q -> Context`, `n = 100`)
+
+Crosses `{10, 20, 40}` chunks x `{Pure Neutral (0 hard), Topical Hard}` on `hotpotqa_test` (`n = 100`, `num_ctx = 16384`):
+
+- Cells (EM / F1): `10-pure-neutral` `0.332 / 0.4619`, `10-hard` `0.270 / 0.3702`, `20-pure-neutral` `0.250 / 0.3315`, `20-hard` `0.192 / 0.2620`, `40-pure-neutral` `0.208 / 0.2784`, `40-hard` `0.112 / 0.1776`.
+- Length main effect (`40 vs 10`): `-0.141` EM / `-0.1881` F1 (`p_holm_9 <= 0.0009`).
+- Topicality main effect (`Hard vs 0-Hard Neutral`): `-0.072` EM (`p_holm_9 = 0.0032`) / `-0.0873` F1 (`p_holm_9 <= 0.0009`).
+- Length x Topicality interaction: null (`-0.034` EM, `p = 0.404`; `-0.0090` F1, `p = 0.797`), confirming additive length dilution and topical competition.
+- Audit file: `data/empirical_results/v37_balanced_3x2_factorial.json`.

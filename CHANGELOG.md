@@ -1,3 +1,9 @@
+## [0.34.0] - 2026-12-11
+
+### Added
+- **P0-3 Balanced 3x2 Length x Topicality Factorial (`v37_balanced_3x2_factorial.json`):** Completed all 6 cells (`{10, 20, 40}` x `{0-hard Pure Neutral, Topical Hard}`) on `gemma3:4b` (`hotpotqa_test`, `n = 100`), confirming additive length dilution (`-0.1881` F1) and topical distraction (`-0.0873` F1, `p_holm_9 <= 0.0009`) with null interaction (`-0.0090` F1, `p = 0.797`).
+- **Final `v34` arXiv-Ready Preprint:** Updated 9-page PDF and source bundle integrating P0-1 through P0-4 across 89 compressed run logs.
+
 ## [0.33.0] - 2026-12-11
 
 ### Added

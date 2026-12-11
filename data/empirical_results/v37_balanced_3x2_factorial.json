@@ -1,0 +1,201 @@
+{
+  "study": "balanced_3x2_length_x_topicality_p0_3",
+  "dataset": "hotpotqa_test",
+  "layout": "Q_to_Context",
+  "model": "gemma3:4b",
+  "n_cases": 100,
+  "csvs": {
+    "10_pure_neutral": "run_ccaa2de06192_gemma3_4b.csv.gz",
+    "10_hard": "run_f62beaaf7797_gemma3_4b.csv.gz",
+    "20_pure_neutral": "run_567effebeb38_gemma3_4b.csv.gz",
+    "20_hard": "run_459d6035f894_gemma3_4b.csv.gz",
+    "40_pure_neutral": "run_7bf58f6e2fc1_gemma3_4b.csv.gz",
+    "40_hard": "run_f62beaaf7797_gemma3_4b.csv.gz"
+  },
+  "em": {
+    "cells": {
+      "10_pure_neutral": 0.332,
+      "10_hard": 0.27,
+      "20_pure_neutral": 0.25,
+      "20_hard": 0.192,
+      "40_pure_neutral": 0.208,
+      "40_hard": 0.112
+    },
+    "contrasts": {
+      "length_main_40_vs_10": {
+        "mean_diff": -0.141,
+        "ci95": [
+          -0.193,
+          -0.092
+        ],
+        "p_perm": 0.0001,
+        "p_holm_9": 0.0009
+      },
+      "length_pure_neutral_40_vs_10": {
+        "mean_diff": -0.124,
+        "ci95": [
+          -0.19,
+          -0.062
+        ],
+        "p_perm": 0.0006,
+        "p_holm_9": 0.0042
+      },
+      "length_pure_neutral_20_vs_10": {
+        "mean_diff": -0.082,
+        "ci95": [
+          -0.136,
+          -0.03
+        ],
+        "p_perm": 0.0038,
+        "p_holm_9": 0.019
+      },
+      "length_pure_neutral_40_vs_20": {
+        "mean_diff": -0.042,
+        "ci95": [
+          -0.088,
+          0.002
+        ],
+        "p_perm": 0.080792,
+        "p_holm_9": 0.161584
+      },
+      "topical_main_hard_vs_neutral": {
+        "mean_diff": -0.072,
+        "ci95": [
+          -0.1073,
+          -0.0387
+        ],
+        "p_perm": 0.0004,
+        "p_holm_9": 0.0032
+      },
+      "topical_at_10": {
+        "mean_diff": -0.062,
+        "ci95": [
+          -0.116,
+          -0.012
+        ],
+        "p_perm": 0.027497,
+        "p_holm_9": 0.088792
+      },
+      "topical_at_20": {
+        "mean_diff": -0.058,
+        "ci95": [
+          -0.106,
+          -0.012
+        ],
+        "p_perm": 0.022198,
+        "p_holm_9": 0.088792
+      },
+      "topical_at_40": {
+        "mean_diff": -0.096,
+        "ci95": [
+          -0.15,
+          -0.044
+        ],
+        "p_perm": 0.0009,
+        "p_holm_9": 0.0054
+      },
+      "interaction_40_vs_10_x_topical": {
+        "mean_diff": -0.034,
+        "ci95": [
+          -0.108,
+          0.04
+        ],
+        "p_perm": 0.40396,
+        "p_holm_9": 0.40396
+      }
+    }
+  },
+  "f1": {
+    "cells": {
+      "10_pure_neutral": 0.4619,
+      "10_hard": 0.3702,
+      "20_pure_neutral": 0.3315,
+      "20_hard": 0.262,
+      "40_pure_neutral": 0.2784,
+      "40_hard": 0.1776
+    },
+    "contrasts": {
+      "length_main_40_vs_10": {
+        "mean_diff": -0.1881,
+        "ci95": [
+          -0.2367,
+          -0.1412
+        ],
+        "p_perm": 0.0001,
+        "p_holm_9": 0.0009
+      },
+      "length_pure_neutral_40_vs_10": {
+        "mean_diff": -0.1836,
+        "ci95": [
+          -0.2423,
+          -0.129
+        ],
+        "p_perm": 0.0001,
+        "p_holm_9": 0.0009
+      },
+      "length_pure_neutral_20_vs_10": {
+        "mean_diff": -0.1305,
+        "ci95": [
+          -0.1813,
+          -0.0828
+        ],
+        "p_perm": 0.0001,
+        "p_holm_9": 0.0009
+      },
+      "length_pure_neutral_40_vs_20": {
+        "mean_diff": -0.0531,
+        "ci95": [
+          -0.0955,
+          -0.0136
+        ],
+        "p_perm": 0.014299,
+        "p_holm_9": 0.028598
+      },
+      "topical_main_hard_vs_neutral": {
+        "mean_diff": -0.0873,
+        "ci95": [
+          -0.1257,
+          -0.0506
+        ],
+        "p_perm": 0.0001,
+        "p_holm_9": 0.0009
+      },
+      "topical_at_10": {
+        "mean_diff": -0.0918,
+        "ci95": [
+          -0.1441,
+          -0.0427
+        ],
+        "p_perm": 0.0007,
+        "p_holm_9": 0.0028
+      },
+      "topical_at_20": {
+        "mean_diff": -0.0694,
+        "ci95": [
+          -0.12,
+          -0.0198
+        ],
+        "p_perm": 0.009099,
+        "p_holm_9": 0.027297
+      },
+      "topical_at_40": {
+        "mean_diff": -0.1008,
+        "ci95": [
+          -0.1551,
+          -0.0465
+        ],
+        "p_perm": 0.0004,
+        "p_holm_9": 0.002
+      },
+      "interaction_40_vs_10_x_topical": {
+        "mean_diff": -0.009,
+        "ci95": [
+          -0.0764,
+          0.0611
+        ],
+        "p_perm": 0.79662,
+        "p_holm_9": 0.79662
+      }
+    }
+  }
+}
