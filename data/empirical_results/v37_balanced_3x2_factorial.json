@@ -6,11 +6,11 @@
   "n_cases": 100,
   "csvs": {
     "10_pure_neutral": "run_ccaa2de06192_gemma3_4b.csv.gz",
-    "10_hard": "run_f62beaaf7797_gemma3_4b.csv.gz",
+    "10_hard": "run_f62beaaf7797_gemma3_4b_10hard.csv.gz",
     "20_pure_neutral": "run_567effebeb38_gemma3_4b.csv.gz",
     "20_hard": "run_459d6035f894_gemma3_4b.csv.gz",
     "40_pure_neutral": "run_7bf58f6e2fc1_gemma3_4b.csv.gz",
-    "40_hard": "run_f62beaaf7797_gemma3_4b.csv.gz"
+    "40_hard": "run_f62beaaf7797_gemma3_4b_40hard.csv.gz"
   },
   "em": {
     "cells": {
