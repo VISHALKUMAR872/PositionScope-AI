@@ -1,0 +1,40 @@
+{
+  "study": "human_audit_150_blind_validation",
+  "n_items": 150,
+  "annotator": "annotator_1_single_blind_pass",
+  "overall": {
+    "human_correct_rate": 0.5067,
+    "human_abstain_rate": 0.2533,
+    "auto_em_rate": 0.3733,
+    "auto_f1_mean": 0.4608,
+    "em_vs_human_agreement": 0.8667,
+    "em_vs_human_kappa": 0.7342,
+    "f1_ge_05_vs_human_agreement": 0.94,
+    "f1_ge_05_vs_human_kappa": 0.8801,
+    "three_way_agreement": 0.8667,
+    "three_way_kappa": 0.7971
+  },
+  "by_model": {
+    "gemma3:4b": {
+      "n": 57,
+      "human_correct": 0.4211,
+      "auto_em": 0.3333,
+      "auto_f1": 0.3796,
+      "human_abstain": 0.3333
+    },
+    "llama3.2:3b": {
+      "n": 51,
+      "human_correct": 0.4706,
+      "auto_em": 0.3725,
+      "auto_f1": 0.4384,
+      "human_abstain": 0.2549
+    },
+    "qwen3.5:4b": {
+      "n": 42,
+      "human_correct": 0.6667,
+      "auto_em": 0.4286,
+      "auto_f1": 0.5982,
+      "human_abstain": 0.1429
+    }
+  }
+}
