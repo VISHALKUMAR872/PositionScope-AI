@@ -1,0 +1,242 @@
+{
+  "study": "gemma_natural_vs_synthetic_filler_p0_4",
+  "model": "gemma3:4b",
+  "dataset": "hotpotqa_test",
+  "n_cases": 200,
+  "csvs": {
+    "10_hard": "run_f62beaaf7797_gemma3_4b_10hard.csv.gz",
+    "40_natural": "run_920abf47f145_gemma3_4b_natural40.csv.gz",
+    "40_synthetic": "run_41ad214a48a8_gemma3_4b.csv.gz",
+    "40_hard": "run_f62beaaf7797_gemma3_4b_40hard.csv.gz"
+  },
+  "abstain_rates": {
+    "10_hard": 0.012,
+    "40_natural": 0.059,
+    "40_synthetic": 0.18,
+    "40_hard": 0.035
+  },
+  "contrasts": {
+    "natural_minus_synthetic": {
+      "em": {
+        "n_cases": 200,
+        "mean_a": 0.153,
+        "mean_b": 0.133,
+        "mean_diff": 0.02,
+        "ci95": [
+          -0.008,
+          0.049
+        ],
+        "p_perm": 0.1981,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": 0.02,
+          "ci90": [
+            -0.003,
+            0.044
+          ],
+          "ci95": [
+            -0.008,
+            0.049
+          ],
+          "p_lower_boot": 0.0001,
+          "p_upper_boot": 0.024398,
+          "p_tost_boot": 0.024398,
+          "p_lower_perm": 0.0001,
+          "p_upper_perm": 0.021298,
+          "p_tost_perm": 0.021298,
+          "p_two_sided_diff": 0.19808,
+          "equivalent": true,
+          "conclusion": "equivalent",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      },
+      "f1": {
+        "n_cases": 200,
+        "mean_a": 0.2356,
+        "mean_b": 0.1898,
+        "mean_diff": 0.0458,
+        "ci95": [
+          0.0164,
+          0.0762
+        ],
+        "p_perm": 0.0023,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": 0.045779,
+          "ci90": [
+            0.021146,
+            0.071302
+          ],
+          "ci95": [
+            0.016351,
+            0.076193
+          ],
+          "p_lower_boot": 0.0001,
+          "p_upper_boot": 0.383862,
+          "p_tost_boot": 0.383862,
+          "p_lower_perm": 0.0001,
+          "p_upper_perm": 0.39686,
+          "p_tost_perm": 0.39686,
+          "p_two_sided_diff": 0.0023,
+          "equivalent": false,
+          "conclusion": "significantly_different",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      }
+    },
+    "natural40_minus_hard10": {
+      "em": {
+        "n_cases": 200,
+        "mean_a": 0.153,
+        "mean_b": 0.302,
+        "mean_diff": -0.149,
+        "ci95": [
+          -0.196,
+          -0.101
+        ],
+        "p_perm": 0.0001,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": -0.149,
+          "ci90": [
+            -0.189,
+            -0.109
+          ],
+          "ci95": [
+            -0.196,
+            -0.101
+          ],
+          "p_lower_boot": 1.0,
+          "p_upper_boot": 0.0001,
+          "p_tost_boot": 1.0,
+          "p_lower_perm": 1.0,
+          "p_upper_perm": 0.0001,
+          "p_tost_perm": 1.0,
+          "p_two_sided_diff": 0.0001,
+          "equivalent": false,
+          "conclusion": "significantly_different",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      },
+      "f1": {
+        "n_cases": 200,
+        "mean_a": 0.2356,
+        "mean_b": 0.4107,
+        "mean_diff": -0.1751,
+        "ci95": [
+          -0.2214,
+          -0.1284
+        ],
+        "p_perm": 0.0001,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": -0.175121,
+          "ci90": [
+            -0.214142,
+            -0.135444
+          ],
+          "ci95": [
+            -0.221445,
+            -0.128448
+          ],
+          "p_lower_boot": 1.0,
+          "p_upper_boot": 0.0001,
+          "p_tost_boot": 1.0,
+          "p_lower_perm": 1.0,
+          "p_upper_perm": 0.0001,
+          "p_tost_perm": 1.0,
+          "p_two_sided_diff": 0.0001,
+          "equivalent": false,
+          "conclusion": "significantly_different",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      }
+    },
+    "hard40_minus_natural40": {
+      "em": {
+        "n_cases": 200,
+        "mean_a": 0.136,
+        "mean_b": 0.153,
+        "mean_diff": -0.017,
+        "ci95": [
+          -0.045,
+          0.01
+        ],
+        "p_perm": 0.2718,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": -0.017,
+          "ci90": [
+            -0.041,
+            0.006
+          ],
+          "ci95": [
+            -0.045,
+            0.01
+          ],
+          "p_lower_boot": 0.012499,
+          "p_upper_boot": 0.0002,
+          "p_tost_boot": 0.012499,
+          "p_lower_perm": 0.010099,
+          "p_upper_perm": 0.0001,
+          "p_tost_perm": 0.010099,
+          "p_two_sided_diff": 0.271773,
+          "equivalent": true,
+          "conclusion": "equivalent",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      },
+      "f1": {
+        "n_cases": 200,
+        "mean_a": 0.2055,
+        "mean_b": 0.2356,
+        "mean_diff": -0.0301,
+        "ci95": [
+          -0.0604,
+          -0.0007
+        ],
+        "p_perm": 0.0548,
+        "tost_005": {
+          "n": 200,
+          "margin": 0.05,
+          "alpha": 0.05,
+          "mean_diff": -0.030082,
+          "ci90": [
+            -0.05572,
+            -0.005232
+          ],
+          "ci95": [
+            -0.060363,
+            -0.000698
+          ],
+          "p_lower_boot": 0.09709,
+          "p_upper_boot": 0.0001,
+          "p_tost_boot": 0.09709,
+          "p_lower_perm": 0.09879,
+          "p_upper_perm": 0.0001,
+          "p_tost_perm": 0.09879,
+          "p_two_sided_diff": 0.054795,
+          "equivalent": false,
+          "conclusion": "inconclusive",
+          "bootstrap_iterations": 10000,
+          "permutation_iterations": 10000
+        }
+      }
+    }
+  }
+}
